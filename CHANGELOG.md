@@ -22,6 +22,27 @@ Every release section must declare its rollback compatibility so operators and
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-14
+
+### Release notes
+
+v0.4.2 adds workspace-scoped custom routing shortcuts across ChengFlow and ChengApp, a chat-first mobile shell with automatic default main-chat agent selection, and a cleaner credentials settings layout.
+
+- Routing shortcuts: workspaces can now create and delete custom routing shortcuts directly from the chat shortcut picker without editing global YAML, with tighter main-chat routing recovery for blank inputs and truncated subflow envelopes.
+- ChengFlow UI: credential and coding-agent creation/editing move into compact header modals while keeping the expanded credentials list focused; assistant execution traces collapse into a single folded container.
+- ChengApp mobile: opens into a chat-first home view with drawer navigation, auto-seeds and selects the default main_chat agent on login, supports workspace shortcut management in selection dialogs, and polishes Android system insets, popover dismissal, and memory controls.
+- Deploy: synced updated node i18n, provider config, shortcuts config, and main-chat workflow templates into the release bundle.
+
+Database: no schema migrations. Rolling back to v0.4.1 is supported.
+
+### Changed
+
+- chore(deploy): sync config and workflow-templates from chengflow
+
+### Notes
+
+- Migration policy: reversible
+
 ## [0.4.1] - 2026-11-24
 
 ### Release notes
