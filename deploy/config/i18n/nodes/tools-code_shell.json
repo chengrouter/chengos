@@ -6,6 +6,8 @@
   "nodes.tools.code_shell.inputs.allow_full_disk_readonly.title": "允许全盘只读",
   "nodes.tools.code_shell.inputs.allow_network.description": "是否允许网络访问(curl,HTTP 请求等需要设为 true)",
   "nodes.tools.code_shell.inputs.allow_network.title": "允许网络",
+  "nodes.tools.code_shell.inputs.disable_sandbox.description": "申请不加沙箱直接在宿主上执行:可读写任意文件、访问网络、调用任意宿主命令,权限等同于运行 ChengFlow 的系统账号。这只是申请,必须由人批准本次执行才会生效;无人值守执行会被直接拒绝。仅用于排查宿主故障。",
+  "nodes.tools.code_shell.inputs.disable_sandbox.title": "禁用沙箱(需人工批准)",
   "nodes.tools.code_shell.inputs.input.description": "输入数据(任意 JSON),脚本中通过 $INPUT 环境变量访问",
   "nodes.tools.code_shell.inputs.input.title": "输入",
   "nodes.tools.code_shell.inputs.memory_mb.description": "内存限制(MB).通过 Bubblewrap 下的 prlimit 强制执行.默认 128MB.",

@@ -37,7 +37,7 @@
   "nodes.tools.validate_skill_spec.outputs.requires_tool_review.title": "需要工具审查",
   "nodes.tools.validate_skill_spec.outputs.review_skipped.description": "可信跳过审查生效时为 true（跳过 LLM/人工审查阶段提升为 ready）。确定性验证仍会运行。",
   "nodes.tools.validate_skill_spec.outputs.review_skipped.title": "审查已跳过",
-  "nodes.tools.validate_skill_spec.outputs.sanitized_files.description": "原始文件列表,其中 skill.yaml 被清理后的规范替换(normalization.status 强制为 needs_review,execution.auto_execute 强制为 false,移除任何 LLM 注入的前端信任开关).下游 tools/write_skill_package 必须使用 sanitized_files,绝不能使用原始 LLM 输出,因此磁盘上的 skill.yaml 反映已验证的策略.",
+  "nodes.tools.validate_skill_spec.outputs.sanitized_files.description": "原始文件列表,其中 skill.yaml 被清理后的规范替换(normalization.status 强制为 needs_review,execution.auto_execute 强制为 false,移除任何 LLM 注入的前端信任开关).",
   "nodes.tools.validate_skill_spec.outputs.sanitized_files.title": "清理后的文件",
   "nodes.tools.validate_skill_spec.outputs.sanitized_files_if_valid.description": "运行时条件清理后的文件.仅当验证成功时存在.",
   "nodes.tools.validate_skill_spec.outputs.sanitized_files_if_valid.title": "有效时清理后的文件",

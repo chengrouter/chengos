@@ -24,6 +24,8 @@
   "nodes.ai.llm_config.inputs.timeout_secs.title": "超时(秒)",
   "nodes.ai.llm_config.inputs.top_p.description": "核采样阈值(0.0–1.0)",
   "nodes.ai.llm_config.inputs.top_p.title": "核采样阈值",
+  "nodes.ai.llm_config.inputs.use_history.description": "将此前的会话轮次发送给模型;关闭后每轮单独作答,回复仍会保存",
+  "nodes.ai.llm_config.inputs.use_history.title": "携带会话历史",
   "nodes.ai.llm_config.name": "LLM 配置",
   "nodes.ai.llm_config.outputs.llm_config.description": "完成LLM配置",
   "nodes.ai.llm_config.outputs.llm_config.title": "LLM 配置"

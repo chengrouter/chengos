@@ -3,7 +3,7 @@
   "key": "main-chat",
   "version": "1.0.0",
   "name": "main_chat",
-  "description": "Main chat workflow with condition-based routing. A utils/condition_router evaluates user intent and dispatches to one of three sub-workflows: memory_chat for conversations with history, no-memory-chat for single-turn exchanges, and tools_user for tasks requiring file operations via a ReAct agent.",
+  "description": "Main chat workflow with two-stage routing: a utils/condition_router handles explicit user shortcuts (memory, need_tools, no_memory) with zero routing overhead, and an ai/decision_branch (Jev) semantically dispatches remaining requests to the smallest capable sub-workflow (no-memory-chat for stateless one-shot queries, tools_user for workspace file/document tasks, and memory_chat as the default fallback for ordinary or multi-turn conversations).",
   "sortOrder": 30,
   "enabledByDefault": true
 }

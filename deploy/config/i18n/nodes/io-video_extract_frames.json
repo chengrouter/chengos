@@ -1,6 +1,6 @@
 {
-  "nodes.io.video_extract_frames.description": "按时间间隔从视频中提取关键帧。每帧持久化为 JPEG 工件；节点输出保持紧凑（仅元数据 + 工件引用）。下游多模态消费者在配置预算内按需物化字节。",
-  "nodes.io.video_extract_frames.inputs.artifact.description": "视频工件引用（首选）。从 io/file_upload.video_artifact 连接。",
+  "nodes.io.video_extract_frames.description": "按时间间隔从视频中提取关键帧。可接收视频列表（如 chat/input.video_artifacts，每次最多 max_videos 个），没有视频的轮次直接跳过。每帧持久化为 JPEG 工件；节点输出保持紧凑（仅元数据 + 工件引用）。下游多模态消费者在配置预算内按需物化字节。",
+  "nodes.io.video_extract_frames.inputs.artifact.description": "单个视频工件；不在 artifacts 中时追加处理。从 io/file_upload.video_artifact 连接。",
   "nodes.io.video_extract_frames.inputs.artifact.title": "工件",
   "nodes.io.video_extract_frames.inputs.artifact_uri.description": "artifact://<id> URI",
   "nodes.io.video_extract_frames.inputs.artifact_uri.title": "工件 URI",
@@ -38,5 +38,13 @@
   "nodes.io.video_extract_frames.outputs.warning.description": "非致命告警(带总预算)",
   "nodes.io.video_extract_frames.outputs.warning.title": "告警",
   "nodes.io.video_extract_frames.outputs.warning_truncated.description": "警告是否被截断以适配诊断预算",
-  "nodes.io.video_extract_frames.outputs.warning_truncated.title": "告警已截断"
+  "nodes.io.video_extract_frames.outputs.warning_truncated.title": "告警已截断",
+  "nodes.io.video_extract_frames.inputs.artifacts.description": "要抽帧的视频工件列表，每次最多 max_videos 个。从 chat/input.video_artifacts 或 io/file_upload.video_artifacts 连接。",
+  "nodes.io.video_extract_frames.inputs.artifacts.title": "工件列表",
+  "nodes.io.video_extract_frames.inputs.max_videos.description": "每次运行最多解码的视频数（默认 3）；其余视频记入 errors 且不解码。max_frames 按视频分别生效。",
+  "nodes.io.video_extract_frames.inputs.max_videos.title": "最大视频数",
+  "nodes.io.video_extract_frames.inputs.strict.description": "任一视频无法读取即让节点失败（默认关闭：该视频记入 errors）",
+  "nodes.io.video_extract_frames.inputs.strict.title": "严格模式",
+  "nodes.io.video_extract_frames.outputs.errors.description": "被跳过或无法读取的视频，每个一行",
+  "nodes.io.video_extract_frames.outputs.errors.title": "错误"
 }

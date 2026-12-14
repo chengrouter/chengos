@@ -1,5 +1,5 @@
 {
-  "nodes.tools.subflow.description": "作为子工作流调用另一个工作流(通过文件路径或工作流 ID)",
+  "nodes.tools.subflow.description": "作为子工作流调用另一个已发布工作流",
   "nodes.tools.subflow.inputs.agent_context.description": "上游 AgentContext（通常从路由节点连接）。序列化为子工作流的 `context` 输入。优先级：child_context > agent_context > input_data.context。",
   "nodes.tools.subflow.inputs.agent_context.title": "Agent 上下文",
   "nodes.tools.subflow.inputs.async_execution.description": "是否异步执行;true 启动后立即返回,false 等待完成",
@@ -28,8 +28,8 @@
   "nodes.tools.subflow.inputs.return_node_outputs.title": "返回节点输出",
   "nodes.tools.subflow.inputs.timeout_seconds.description": "超时时间(秒)",
   "nodes.tools.subflow.inputs.timeout_seconds.title": "超时(秒)",
-  "nodes.tools.subflow.inputs.workflow_path.description": "工作流文件路径(JSON 格式)或工作流 UUID",
-  "nodes.tools.subflow.inputs.workflow_path.title": "工作流路径",
+  "nodes.tools.subflow.inputs.workflow_path.description": "从已发布工作流列表中选择(保存为工作流 UUID;仍兼容文件路径)",
+  "nodes.tools.subflow.inputs.workflow_path.title": "工作流",
   "nodes.tools.subflow.name": "子工作流",
   "nodes.tools.subflow.outputs.agent_context.description": "子工作流输出数据(AgentContext)",
   "nodes.tools.subflow.outputs.agent_context.title": "上下文",

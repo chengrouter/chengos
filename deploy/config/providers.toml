@@ -135,7 +135,7 @@ secret = true
 [[credential_schemas.browser_session.fields]]
 name = "storage_state_json"
 type = "string"
-title = "Storage State (localStorage/sessionStorage)"
+title = "Storage State (cookies + localStorage/sessionStorage)"
 required = false
 secret = true
 
@@ -293,6 +293,33 @@ title = "Endpoint"
 required = false
 secret = false
 
+# ---------- Decision provider credentials ----------
+# TypeSafe Jev is a typed decision model (ai/decision_branch), not a chat
+# provider: it is deliberately absent from [providers.*], so it never appears in
+# chat model pickers. Its capabilities live in cheng-llm's DecisionService and
+# its calibration profiles in config/decision_calibration.toml.
+
+[credential_schemas.jev]
+name = "TypeSafe Jev"
+[[credential_schemas.jev.fields]]
+name = "api_key"
+type = "string"
+title = "API Key"
+required = true
+secret = true
+[[credential_schemas.jev.fields]]
+name = "endpoint"
+type = "string"
+title = "Endpoint Override (approved HTTPS proxy/test only)"
+required = false
+secret = false
+[[credential_schemas.jev.fields]]
+name = "model"
+type = "string"
+title = "Pinned Model (empty = deployment default)"
+required = false
+secret = false
+
 # ---------- Translation provider credentials ----------
 
 [credential_schemas.translation_deepl]
@@ -378,6 +405,9 @@ supports_reranker = false
 fetch_models_enabled = true
 default_chat_models = ["gpt-4o", "gpt-4o-mini", "gpt-4-turbo", "gpt-3.5-turbo"]
 default_embedding_models = ["text-embedding-3-small", "text-embedding-3-large", "text-embedding-ada-002"]
+# 媒体模型同样不在 /v1/models 的可用目录语义里，显式登记见 minimax 段的说明。
+default_image_models = ["gpt-image-1", "dall-e-3", "dall-e-2"]
+default_audio_models = ["tts-1", "tts-1-hd"]
 
 [providers.openai.capabilities]
 native_tool_calling = true
@@ -463,6 +493,76 @@ input_modalities = ["text"]
 protocol_family = "ollama_chat"
 tool_call_recovery = "disabled"
 
+# 自托管推理模型（未启用服务端 reasoning parser 时）把思考写进正文开头的
+# <think>…</think>；统一管线据此把它切到推理通道。R1 蒸馏 / QwQ 的聊天模板
+# 在提示词里已打开 <think>，输出只有 </think>，故用 lone_close。
+# 仅识别回合开头的块，正文中后出现的字面 <think> 不受影响；误判时按模型删掉即可。
+[[providers.ollama.model_overrides]]
+pattern = "deepseek-r1*"
+
+[providers.ollama.model_overrides.behavior]
+inline_reasoning = "think_tags_lone_close"
+
+[[providers.ollama.model_overrides]]
+pattern = "deepseek-ai/deepseek-r1*"
+
+[providers.ollama.model_overrides.behavior]
+inline_reasoning = "think_tags_lone_close"
+
+[[providers.ollama.model_overrides]]
+pattern = "qwq*"
+
+[providers.ollama.model_overrides.behavior]
+inline_reasoning = "think_tags_lone_close"
+
+[[providers.ollama.model_overrides]]
+pattern = "qwen/qwq*"
+
+[providers.ollama.model_overrides.behavior]
+inline_reasoning = "think_tags_lone_close"
+
+[[providers.ollama.model_overrides]]
+pattern = "qwen3*"
+
+[providers.ollama.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.ollama.model_overrides]]
+pattern = "qwen/qwen3*"
+
+[providers.ollama.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.ollama.model_overrides]]
+pattern = "glm-z1*"
+
+[providers.ollama.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.ollama.model_overrides]]
+pattern = "glm-4.5*"
+
+[providers.ollama.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.ollama.model_overrides]]
+pattern = "zai-org/glm-4.5*"
+
+[providers.ollama.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.ollama.model_overrides]]
+pattern = "minimax-m2*"
+
+[providers.ollama.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.ollama.model_overrides]]
+pattern = "minimaxai/minimax-m2*"
+
+[providers.ollama.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
 [providers.lm-studio]
 name = "LM Studio"
 type = "builtin"
@@ -486,6 +586,76 @@ input_modalities = ["text", "image"]
 protocol_family = "open_ai_chat_completions"
 tool_call_recovery = "strict_json"
 
+# 自托管推理模型（未启用服务端 reasoning parser 时）把思考写进正文开头的
+# <think>…</think>；统一管线据此把它切到推理通道。R1 蒸馏 / QwQ 的聊天模板
+# 在提示词里已打开 <think>，输出只有 </think>，故用 lone_close。
+# 仅识别回合开头的块，正文中后出现的字面 <think> 不受影响；误判时按模型删掉即可。
+[[providers.lm-studio.model_overrides]]
+pattern = "deepseek-r1*"
+
+[providers.lm-studio.model_overrides.behavior]
+inline_reasoning = "think_tags_lone_close"
+
+[[providers.lm-studio.model_overrides]]
+pattern = "deepseek-ai/deepseek-r1*"
+
+[providers.lm-studio.model_overrides.behavior]
+inline_reasoning = "think_tags_lone_close"
+
+[[providers.lm-studio.model_overrides]]
+pattern = "qwq*"
+
+[providers.lm-studio.model_overrides.behavior]
+inline_reasoning = "think_tags_lone_close"
+
+[[providers.lm-studio.model_overrides]]
+pattern = "qwen/qwq*"
+
+[providers.lm-studio.model_overrides.behavior]
+inline_reasoning = "think_tags_lone_close"
+
+[[providers.lm-studio.model_overrides]]
+pattern = "qwen3*"
+
+[providers.lm-studio.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.lm-studio.model_overrides]]
+pattern = "qwen/qwen3*"
+
+[providers.lm-studio.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.lm-studio.model_overrides]]
+pattern = "glm-z1*"
+
+[providers.lm-studio.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.lm-studio.model_overrides]]
+pattern = "glm-4.5*"
+
+[providers.lm-studio.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.lm-studio.model_overrides]]
+pattern = "zai-org/glm-4.5*"
+
+[providers.lm-studio.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.lm-studio.model_overrides]]
+pattern = "minimax-m2*"
+
+[providers.lm-studio.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.lm-studio.model_overrides]]
+pattern = "minimaxai/minimax-m2*"
+
+[providers.lm-studio.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
 [providers.vllm]
 name = "vLLM"
 type = "builtin"
@@ -508,6 +678,76 @@ input_modalities = ["text"]
 protocol_family = "open_ai_chat_completions"
 tool_call_recovery = "strict_json"
 
+# 自托管推理模型（未启用服务端 reasoning parser 时）把思考写进正文开头的
+# <think>…</think>；统一管线据此把它切到推理通道。R1 蒸馏 / QwQ 的聊天模板
+# 在提示词里已打开 <think>，输出只有 </think>，故用 lone_close。
+# 仅识别回合开头的块，正文中后出现的字面 <think> 不受影响；误判时按模型删掉即可。
+[[providers.vllm.model_overrides]]
+pattern = "deepseek-r1*"
+
+[providers.vllm.model_overrides.behavior]
+inline_reasoning = "think_tags_lone_close"
+
+[[providers.vllm.model_overrides]]
+pattern = "deepseek-ai/deepseek-r1*"
+
+[providers.vllm.model_overrides.behavior]
+inline_reasoning = "think_tags_lone_close"
+
+[[providers.vllm.model_overrides]]
+pattern = "qwq*"
+
+[providers.vllm.model_overrides.behavior]
+inline_reasoning = "think_tags_lone_close"
+
+[[providers.vllm.model_overrides]]
+pattern = "qwen/qwq*"
+
+[providers.vllm.model_overrides.behavior]
+inline_reasoning = "think_tags_lone_close"
+
+[[providers.vllm.model_overrides]]
+pattern = "qwen3*"
+
+[providers.vllm.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.vllm.model_overrides]]
+pattern = "qwen/qwen3*"
+
+[providers.vllm.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.vllm.model_overrides]]
+pattern = "glm-z1*"
+
+[providers.vllm.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.vllm.model_overrides]]
+pattern = "glm-4.5*"
+
+[providers.vllm.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.vllm.model_overrides]]
+pattern = "zai-org/glm-4.5*"
+
+[providers.vllm.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.vllm.model_overrides]]
+pattern = "minimax-m2*"
+
+[providers.vllm.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.vllm.model_overrides]]
+pattern = "minimaxai/minimax-m2*"
+
+[providers.vllm.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
 [providers.gemini]
 name = "Google Gemini"
 type = "builtin"
@@ -518,6 +758,7 @@ supports_reranker = false
 fetch_models_enabled = true
 default_chat_models = ["gemini-2.0-flash-exp", "gemini-1.5-pro", "gemini-1.5-flash"]
 default_embedding_models = ["text-embedding-004", "embedding-001"]
+default_image_models = ["imagen-3.0-generate-002", "gemini-2.5-flash-image"]
 
 # Gemini provider 实现支持非流式 tools（functionDeclarations），
 # 流式响应未聚合 tool 增量，因此带工具时强制非流式。
@@ -608,6 +849,11 @@ supports_embedding = false
 supports_reranker = false
 fetch_models_enabled = true
 default_chat_models = ["MiniMax-M3", "MiniMax-M2.7", "MiniMax-M2.7-highspeed", "MiniMax-M2.5", "MiniMax-M2.5-highspeed", "MiniMax-M2.1", "MiniMax-M2.1-highspeed", "MiniMax-M2"]
+# 媒体生成模型不在 /v1/models 目录里（它们挂在 image_generation /
+# video_generation 独立接口下），远程发现永远拿不到，必须在此显式登记，
+# 否则模型选择器里根本不会出现这些名字。
+default_image_models = ["image-01", "image-01-live", "MiniMax-Image-01"]
+default_video_models = ["MiniMax-H3", "MiniMax-H3-Max", "MiniMax-Hailuo-02", "video-01", "video-01-live2d"]
 
 # MiniMax: system 角色由统一管线合并进 user；temperature 仅接受 (0, 1]；
 # 工具调用偶发以 XML/文本形式返回，由响应管线按白名单恢复。
@@ -633,6 +879,9 @@ protocol_family = "open_ai_chat_completions"
 tool_call_recovery = "minimax_xml_and_strict_json"
 force_non_streaming_with_tools = false
 tolerate_stream_tail_after_output = true
+# 适配器请求 reasoning_split=true，思考走 reasoning_content；若端点忽略该参数
+# 仍把 <think>…</think> 写进正文开头，则由统一管线把它切到推理通道。
+inline_reasoning = "think_tags"
 
 # MiniMax-M3 is the only MiniMax chat model currently accepting OpenAI-style
 # `image_url` content parts. The provider adapter keeps the M2.x family
@@ -652,6 +901,30 @@ output_modalities = ["video"]
 
 [[providers.minimax.model_overrides]]
 pattern = "MiniMax-Hailuo-*"
+
+[providers.minimax.model_overrides.capabilities]
+output_modalities = ["video"]
+
+# 图片生成模型：同步 image_generation 接口（单次调用返回 URL 或 base64），
+# 同样由 MiniMaxMediaProvider 适配。模型名不是写死的白名单——这里只是能力
+# 声明，供模型目录/UI 展示；运行时的唯一闸门是 provider 的 supported_modalities。
+[[providers.minimax.model_overrides]]
+pattern = "image-01*"
+
+[providers.minimax.model_overrides.capabilities]
+output_modalities = ["image"]
+
+[[providers.minimax.model_overrides]]
+pattern = "MiniMax-Image-*"
+
+[providers.minimax.model_overrides.capabilities]
+output_modalities = ["image"]
+
+# H3：V2 异步 submit/poll 协议（POST {root}/v2/video_generation，见
+# minimax.rs 的 uses_h3_v2），与 video-01 的 V1 流程不是同一条链路，但对外
+# 都只产出视频。
+[[providers.minimax.model_overrides]]
+pattern = "MiniMax-H3*"
 
 [providers.minimax.model_overrides.capabilities]
 output_modalities = ["video"]
@@ -684,6 +957,17 @@ pattern = "glm-5*"
 [providers.zhipu.model_overrides.capabilities]
 context_window = 1048576
 max_input_tokens = 1000000
+
+# GLM-5V 是多模态模型（图/视频/文件）。必须写在 glm-5* 之后：
+# 更具体的 pattern 覆盖同名字段，否则会继承智谱默认的纯 text，
+# 聊天附件里的图片会在 LLM 调用前被剥掉。
+[[providers.zhipu.model_overrides]]
+pattern = "glm-5v*"
+
+[providers.zhipu.model_overrides.capabilities]
+input_modalities = ["text", "image", "file"]
+context_window = 200000
+max_input_tokens = 200000
 
 # GLM-4V 系列支持图片输入。
 [[providers.zhipu.model_overrides]]

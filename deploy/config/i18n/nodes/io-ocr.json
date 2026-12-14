@@ -1,6 +1,6 @@
 {
-  "nodes.io.ocr.description": "使用本地 OCR 从 PDF,图片和文档中提取文本.将完整文本,边界框区域,布局和结构化结果持久化为工件,仅返回有界预览和元数据.",
-  "nodes.io.ocr.inputs.artifact.description": "图片/PDF 工件引用 (首选).从 io/file_upload.image_artifact 或 document_artifact 连接.",
+  "nodes.io.ocr.description": "使用本地 OCR 从 PDF、图片和文档中提取文本。可接收工件列表（如 chat/input.image_artifacts），没有文件的轮次直接跳过。将完整文本、边界框区域、布局和结构化结果持久化为工件，仅返回有界预览和元数据。",
+  "nodes.io.ocr.inputs.artifact.description": "单个图片/PDF 工件；不在 artifacts 中时追加处理（如 io/video_extract_frames.first_frame_artifact 或 io/file_upload.image_artifact）。",
   "nodes.io.ocr.inputs.artifact.title": "工件",
   "nodes.io.ocr.inputs.base64_content.description": "已废弃的内联 Base64 内容; 请改用工件输入",
   "nodes.io.ocr.inputs.base64_content.title": "Base64 内容 (已废弃)",
@@ -58,5 +58,13 @@
   "nodes.io.ocr.outputs.text_artifact.description": "持有完整识别文本的工件",
   "nodes.io.ocr.outputs.text_artifact.title": "文本工件",
   "nodes.io.ocr.outputs.warning.description": "关于质量,完整性或工件持久化的警告消息",
-  "nodes.io.ocr.outputs.warning.title": "警告"
+  "nodes.io.ocr.outputs.warning.title": "警告",
+  "nodes.io.ocr.inputs.artifacts.description": "按顺序识别的图片/PDF 工件列表。从 chat/input.image_artifacts 或 io/file_upload.image_artifacts 连接。",
+  "nodes.io.ocr.inputs.artifacts.title": "工件列表",
+  "nodes.io.ocr.inputs.strict.description": "任一文件无法读取即让节点失败（默认关闭：该文件记入 errors，其余文件照常识别）",
+  "nodes.io.ocr.inputs.strict.title": "严格模式",
+  "nodes.io.ocr.outputs.errors.description": "被跳过或无法读取的文件，每个文件一行",
+  "nodes.io.ocr.outputs.errors.title": "错误",
+  "nodes.io.ocr.outputs.source_artifacts.title": "来源工件",
+  "nodes.io.ocr.outputs.source_artifacts.description": "按顺序列出成功识别的原始文件；连接到 io/join_attachment_text，使能读取原件的 LLM 可省去该文本"
 }

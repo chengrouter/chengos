@@ -17,6 +17,8 @@
   "nodes.ai.llm.name": "AI 聊天",
   "nodes.ai.llm.outputs.completion_tokens.description": "补全使用的词元数.",
   "nodes.ai.llm.outputs.completion_tokens.title": "补全 Token 数",
+  "nodes.ai.llm.outputs.attachment_decisions.description": "本轮模型请求中每个附件的处理结果：以原始文件发送，或未发送及原因（模型无法读取，或超出请求大小上限），并给出其占用的请求字节数",
+  "nodes.ai.llm.outputs.attachment_decisions.title": "附件处理结果",
   "nodes.ai.llm.outputs.context.description": "包含更新后对话历史的 Agent 上下文输出.",
   "nodes.ai.llm.outputs.context.title": "上下文",
   "nodes.ai.llm.outputs.finish_reason.description": "生成结束的原因",
@@ -32,5 +34,11 @@
   "nodes.ai.llm.outputs.tool_results.description": "工具执行结果(当工具已连接并自动执行时).",
   "nodes.ai.llm.outputs.tool_results.title": "工具执行结果",
   "nodes.ai.llm.outputs.total_tokens.description": "使用的总词元数.",
-  "nodes.ai.llm.outputs.total_tokens.title": "总 Token 数"
+  "nodes.ai.llm.outputs.total_tokens.title": "总 Token 数",
+  "nodes.ai.llm.inputs.attachment_context.description": "本轮提取出的附件文本；从 io/join_attachment_text.text 连接。追加在用户消息之后，不会替换用户消息",
+  "nodes.ai.llm.inputs.attachment_context.title": "附件上下文",
+  "nodes.ai.llm.inputs.file_parts_mode.description": "native：发送消息携带的全部附件部件（模型需支持对应类型）。auto：模型能读取的附件在请求大小上限内以原始文件发送，其余丢弃并通过 attachment_context 以提取文本送达（images_only 视为 auto）",
+  "nodes.ai.llm.inputs.file_parts_mode.title": "文件部件模式",
+  "nodes.ai.llm.inputs.attachment_refs.title": "附件引用",
+  "nodes.ai.llm.inputs.attachment_refs.description": "来自 io/join_attachment_text.attachment_refs 的附件引用；auto 模式下据此为模型能读取的原件省去提取文本，并随对话轮次保存备注，使后续追问仍能看到这些文件"
 }

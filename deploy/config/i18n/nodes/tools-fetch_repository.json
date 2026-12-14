@@ -45,7 +45,7 @@
   "nodes.tools.fetch_repository.outputs.source_manifest_artifact.title": "源清单工件",
   "nodes.tools.fetch_repository.outputs.source_scan_truncated.description": "仅当快照无法完整表示时为 true。为 true 时必须拒绝激活 — 部分树永远不是自包含的 Skill。",
   "nodes.tools.fetch_repository.outputs.source_scan_truncated.title": "源扫描已截断",
-  "nodes.tools.fetch_repository.outputs.source_snapshot_artifact.description": "受信任的完整源快照工件（每个接受的常规文件，逐字节）。这是 Agent 转发给 `tools/write_skill_package` 的唯一引用；它从不自行重建源字节。",
+  "nodes.tools.fetch_repository.outputs.source_snapshot_artifact.description": "受信任的完整源快照工件（每个接受的常规文件，逐字节），无需通过模型重建源文件。",
   "nodes.tools.fetch_repository.outputs.source_snapshot_artifact.title": "源快照工件",
   "nodes.tools.fetch_repository.outputs.source_total_bytes.description": "源快照的总字节数。",
   "nodes.tools.fetch_repository.outputs.source_total_bytes.title": "源总字节数",

@@ -1,6 +1,6 @@
 {
-  "nodes.io.speech_to_text.description": "使用 OpenAI Whisper API 将音频文件转录为文本；完整转录持久化为文本工件，节点只返回有界预览",
-  "nodes.io.speech_to_text.inputs.artifact.description": "音频工件引用(首选;连接 io/file_upload.audio_artifact 或 io/video_extract_audio.audio_artifact)",
+  "nodes.io.speech_to_text.description": "使用 OpenAI Whisper API 将音频文件转录为文本，支持 mp3/wav/m4a/ogg/flac/webm。可接收音频工件列表（如 chat/input.audio_artifacts），没有音频的轮次直接跳过且不调用服务商。完整转录只写一次工件，节点只返回有界预览",
+  "nodes.io.speech_to_text.inputs.artifact.description": "单个音频工件；不在列表中时追加转录。连接 io/file_upload.audio_artifact 或 io/video_extract_audio.audio_artifact",
   "nodes.io.speech_to_text.inputs.artifact.title": "工件",
   "nodes.io.speech_to_text.inputs.artifact_uri.description": "artifact://<id> URI(与 artifact 二选一)",
   "nodes.io.speech_to_text.inputs.artifact_uri.title": "工件 URI",
@@ -40,5 +40,15 @@
   "nodes.io.speech_to_text.outputs.warning.description": "非致命告警(如工件持久化失败)",
   "nodes.io.speech_to_text.outputs.text.description": "已废弃；等于有界预览",
   "nodes.io.speech_to_text.outputs.text.title": "文本（已废弃）",
-  "nodes.io.speech_to_text.outputs.warning.title": "告警"
+  "nodes.io.speech_to_text.outputs.warning.title": "告警",
+  "nodes.io.speech_to_text.inputs.artifacts.description": "按顺序转录的音频工件列表。从 chat/input.audio_artifacts 或 io/file_upload.audio_artifacts 连接。",
+  "nodes.io.speech_to_text.inputs.artifacts.title": "工件列表",
+  "nodes.io.speech_to_text.inputs.extra_artifacts.description": "第二个列表，在 artifacts 之后转录。从 io/video_extract_audio.audio_artifacts 连接。",
+  "nodes.io.speech_to_text.inputs.extra_artifacts.title": "附加工件列表",
+  "nodes.io.speech_to_text.inputs.strict.description": "任一文件转录失败即让节点失败（默认关闭：失败的文件记入 errors，其余文件照常转录）",
+  "nodes.io.speech_to_text.inputs.strict.title": "严格模式",
+  "nodes.io.speech_to_text.outputs.errors.description": "被跳过或转录失败的文件，每个文件一行",
+  "nodes.io.speech_to_text.outputs.errors.title": "错误",
+  "nodes.io.speech_to_text.outputs.source_artifacts.title": "来源工件",
+  "nodes.io.speech_to_text.outputs.source_artifacts.description": "按顺序列出成功转写的原始音频；连接到 io/join_attachment_text，使能听取原件的 LLM 可省去该文本"
 }

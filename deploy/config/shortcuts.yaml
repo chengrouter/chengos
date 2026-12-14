@@ -36,3 +36,15 @@ shortcuts:
     route_mode: always
     value:
       memory: true
+
+  - name: No Memory
+    description: Single-turn stateless chat without conversation history
+    route_mode: always
+    value:
+      no_memory: true
+
+  - name: test
+    description: Route to the test branch
+    route_mode: always
+    value:
+      test: true

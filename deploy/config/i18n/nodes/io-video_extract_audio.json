@@ -1,6 +1,6 @@
 {
-  "nodes.io.video_extract_audio.description": "从视频文件提取音轨为工作区音频工件（通过 ffmpeg）。连接到语音转文本节点进行转录。系统需安装 ffmpeg。",
-  "nodes.io.video_extract_audio.inputs.artifact.description": "视频工件引用（首选）。从 io/file_upload.video_artifact 连接。",
+  "nodes.io.video_extract_audio.description": "从视频文件提取音轨为工作区音频工件（通过 ffmpeg）。可接收视频列表（如 chat/input.video_artifacts，每次最多 max_videos 个），没有视频的轮次直接跳过。将 audio_artifacts 连接到语音转文本。系统需安装 ffmpeg。",
+  "nodes.io.video_extract_audio.inputs.artifact.description": "单个视频工件；不在 artifacts 中时追加处理。从 io/file_upload.video_artifact 连接。",
   "nodes.io.video_extract_audio.inputs.artifact.title": "工件",
   "nodes.io.video_extract_audio.inputs.artifact_uri.description": "artifact://<id> URI",
   "nodes.io.video_extract_audio.inputs.artifact_uri.title": "工件 URI",
@@ -28,5 +28,15 @@
   "nodes.io.video_extract_audio.outputs.format.description": "输出音频格式(wav / mp3 / ogg / flac)",
   "nodes.io.video_extract_audio.outputs.format.title": "格式",
   "nodes.io.video_extract_audio.outputs.source_artifact.description": "来源视频工件引用(若适用)",
-  "nodes.io.video_extract_audio.outputs.source_artifact.title": "来源工件"
+  "nodes.io.video_extract_audio.outputs.source_artifact.title": "来源工件",
+  "nodes.io.video_extract_audio.inputs.artifacts.description": "要提取音轨的视频工件列表，每次最多 max_videos 个。从 chat/input.video_artifacts 或 io/file_upload.video_artifacts 连接。",
+  "nodes.io.video_extract_audio.inputs.artifacts.title": "工件列表",
+  "nodes.io.video_extract_audio.inputs.max_videos.description": "每次运行最多解码的视频数（默认 3）；其余视频记入 errors 且不解码",
+  "nodes.io.video_extract_audio.inputs.max_videos.title": "最大视频数",
+  "nodes.io.video_extract_audio.inputs.strict.description": "任一视频解码失败即让节点失败（默认关闭：该视频记入 errors）",
+  "nodes.io.video_extract_audio.inputs.strict.title": "严格模式",
+  "nodes.io.video_extract_audio.outputs.audio_artifacts.description": "每个已处理视频的音频工件；连接到 io/speech_to_text.extra_artifacts",
+  "nodes.io.video_extract_audio.outputs.audio_artifacts.title": "音频工件列表",
+  "nodes.io.video_extract_audio.outputs.errors.description": "被跳过或处理失败的视频，每个一行",
+  "nodes.io.video_extract_audio.outputs.errors.title": "错误"
 }

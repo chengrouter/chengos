@@ -1,5 +1,10 @@
 {
   "nodes.agent.react_agent.description": "自主规划,执行和评估任务的智能体",
+  "nodes.agent.react_agent.inputs.compaction_preset.description": "智能体压缩工作上下文的积极程度：标准（均衡）、激进（更早压缩，并在工具调用后归档其 schema，适合一次性返回大量数据或 MCP/技能发现类任务）、宽松（保留更多近期工具记录，适合长时间的编码与推理任务）",
+  "nodes.agent.react_agent.inputs.compaction_preset.options.aggressive.label": "激进",
+  "nodes.agent.react_agent.inputs.compaction_preset.options.lenient.label": "宽松",
+  "nodes.agent.react_agent.inputs.compaction_preset.options.standard.label": "标准",
+  "nodes.agent.react_agent.inputs.compaction_preset.title": "上下文压缩预设",
   "nodes.agent.react_agent.inputs.context.description": "现有 Agent 上下文(可选,用于继续历史对话)",
   "nodes.agent.react_agent.inputs.context.title": "上下文",
   "nodes.agent.react_agent.inputs.execution_mode.description": "旧版循环执行模式，建议使用任务模式替代",
@@ -74,5 +79,9 @@
   "nodes.agent.react_agent.outputs.total_tokens.description": "累计词元消耗.",
   "nodes.agent.react_agent.outputs.total_tokens.title": "累计 Token",
   "nodes.agent.react_agent.outputs.trace.description": "执行轨迹.",
-  "nodes.agent.react_agent.outputs.trace.title": "执行轨迹"
+  "nodes.agent.react_agent.outputs.trace.title": "执行轨迹",
+  "nodes.agent.react_agent.inputs.attachment_context.description": "本轮提取出的附件文本；从 io/join_attachment_text.text 连接。追加在用户消息之后作为任务的一部分",
+  "nodes.agent.react_agent.inputs.attachment_context.title": "附件上下文",
+  "nodes.agent.react_agent.inputs.attachment_refs.title": "附件引用",
+  "nodes.agent.react_agent.inputs.attachment_refs.description": "来自 io/join_attachment_text.attachment_refs 的附件引用；模型能读取的原件直接发送并省去其提取文本，其余保留文本，并随对话轮次保存备注供后续追问"
 }
