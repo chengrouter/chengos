@@ -27,8 +27,7 @@
           "y": 300
         },
         "config": {
-          "provider": "jev",
-          "jev_model": "jev-1.13.0",
+          "provider": "auto",
           "routing_instruction": "Choose the route that can satisfy the user's current request with the least privilege. Choose `email` only when email must be read, searched, or acted on. Choose `weather` only when current or forecast weather data is needed. Choose `code` for authorized workspace file or code work. If the request needs more than one route, or none clearly matches, choose the fallback route.",
           "routes": [
             {
@@ -49,8 +48,7 @@
           ],
           "route_memory": "sticky",
           "threshold_mode": "calibrated",
-          "failure_mode": "fallback",
-          "timeout_ms": 1500
+          "failure_mode": "fallback"
         }
       },
       {
@@ -62,7 +60,7 @@
           "y": 760
         },
         "config": {
-          "model": ""
+          "model": "auto"
         }
       },
       {

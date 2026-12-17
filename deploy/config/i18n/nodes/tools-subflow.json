@@ -28,7 +28,7 @@
   "nodes.tools.subflow.inputs.return_node_outputs.title": "返回节点输出",
   "nodes.tools.subflow.inputs.timeout_seconds.description": "超时时间(秒)",
   "nodes.tools.subflow.inputs.timeout_seconds.title": "超时(秒)",
-  "nodes.tools.subflow.inputs.workflow_path.description": "从已发布工作流列表中选择(保存为工作流 UUID;仍兼容文件路径)",
+  "nodes.tools.subflow.inputs.workflow_path.description": "从已发布工作流列表中选择(支持工作流名称 / 模板 key / UUID 自动匹配,也兼容文件路径)",
   "nodes.tools.subflow.inputs.workflow_path.title": "工作流",
   "nodes.tools.subflow.name": "子工作流",
   "nodes.tools.subflow.outputs.agent_context.description": "子工作流输出数据(AgentContext)",

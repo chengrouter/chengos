@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "key": "main-chat",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "main_chat",
   "description": "Main chat workflow with two-stage routing: a utils/condition_router handles explicit user shortcuts (memory, need_tools, no_memory) with zero routing overhead, and an ai/decision_branch (Jev) semantically dispatches remaining requests to the smallest capable sub-workflow (no-memory-chat for stateless one-shot queries, tools_user for workspace file/document tasks, and memory_chat as the default fallback for ordinary or multi-turn conversations).",
   "sortOrder": 30,

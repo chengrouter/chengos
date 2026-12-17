@@ -216,7 +216,7 @@
           "y": 618.0831446198841
         },
         "config": {
-          "model": "de77ce6d-c193-4bfd-abcf-a965835a3663::MiniMax-M2.7"
+          "model": "auto"
         },
         "inputs": [
           {

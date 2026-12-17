@@ -323,8 +323,7 @@
           "y": 550
         },
         "config": {
-          "provider": "jev",
-          "decision_model": "jev-1.13.0",
+          "provider": "auto",
           "routing_instruction": "Choose the route that can satisfy the user's current request with the least privilege. Choose `need_tools` whenever the request is action-oriented or requires invoking tools rather than ordinary conversation — including inspecting, searching, creating, or editing workspace files, code, or attached documents, asking what tools/capabilities are available, or any tool-calling task not covered by a more specific route. Choose `no_memory` only for self-contained, stateless one-shot text requests that need neither conversation history nor tools (such as standalone translation, text polishing, quick concept lookup, or explicit no-memory requests). Choose the fallback route for ordinary multi-turn conversation, casual chat, brainstorming, or purely conversational follow-ups that do not require tools.",
           "routes": [
             {
@@ -340,8 +339,7 @@
           ],
           "route_memory": "sticky",
           "threshold_mode": "calibrated",
-          "failure_mode": "fallback",
-          "timeout_ms": 1500
+          "failure_mode": "fallback"
         },
         "inputs": [],
         "outputs": []
@@ -385,7 +383,7 @@
           "y": 260
         },
         "config": {
-          "workflow_path": "2211a533-3fad-48eb-a812-6e8919a7eeab"
+          "workflow_path": "no-memory-chat"
         },
         "inputs": [
           {
@@ -574,7 +572,7 @@
           "y": 550
         },
         "config": {
-          "workflow_path": "afffddd7-2255-4fdb-bc87-943b7c69a5da"
+          "workflow_path": "memory_chat"
         },
         "inputs": [
           {
@@ -763,7 +761,7 @@
           "y": 840
         },
         "config": {
-          "workflow_path": "38f9eb0b-ab57-4f89-ab88-f83f25dd5fc8"
+          "workflow_path": "tools_user"
         },
         "inputs": [
           {

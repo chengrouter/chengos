@@ -50,7 +50,7 @@
           "y": 600
         },
         "config": {
-          "model": "43a6fba5-0cdc-4e86-affa-663c0233e4d3::MiniMax-M2.7"
+          "model": "auto"
         }
       },
       {

@@ -179,7 +179,7 @@
           "y": 839.6169845323527
         },
         "config": {
-          "model": "de77ce6d-c193-4bfd-abcf-a965835a3663::MiniMax-M2.5"
+          "model": "auto"
         },
         "inputs": [
           {

@@ -10,7 +10,7 @@
   "nodes.ai.llm_config.inputs.json_mode.title": "JSON 输出模式",
   "nodes.ai.llm_config.inputs.max_tokens.description": "生成的最大 token 数(可选)",
   "nodes.ai.llm_config.inputs.max_tokens.title": "最大 Token 数",
-  "nodes.ai.llm_config.inputs.model.description": "模型名称",
+  "nodes.ai.llm_config.inputs.model.description": "选择已连接的 LLM 模型,或填写 auto / 留空以自动选择已配置的可用对话模型",
   "nodes.ai.llm_config.inputs.model.title": "模型",
   "nodes.ai.llm_config.inputs.model_override.description": "从上游数据覆盖模型,优先级高于 model",
   "nodes.ai.llm_config.inputs.model_override.title": "模型覆盖",
