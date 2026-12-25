@@ -22,6 +22,27 @@ Every release section must declare its rollback compatibility so operators and
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-25
+
+### Release notes
+
+ChengOS v0.4.3 adds ChengAPI and Cloudflare Clef provider support, expands main_chat routing with web research and private knowledge-base RAG sub-workflows, and refines the workflow editor and mobile chat experience.
+
+- ChengAPI & Auto Model Selection: One-click ChengAPI connection with model capability metadata, plus automatic model selection and user LLM preferences across backend and editor.
+- Cloudflare Clef Decision Routing: New Clef decision provider with measured calibration profiles and full editor UI support.
+- Expanded main_chat Routing & RAG: Added web_research and knowledge_rag sub-workflows with default knowledge-base selection and conditional retrieval ports; published main-chat as an active template.
+- Editor & Chat UX: Replaced the running node's dot marquee with a subtle border light-sweep animation; ChengApp opens hosted conversations at the newest messages and pins arrivals.
+- Reliability: Shared child conversation handling for unnamed subflow sessions and improved desktop packaging.
+
+### Changed
+
+- chore(deploy): sync config and workflow-templates for v0.4.3
+- chore(deploy): sync ui, config, and workflow-templates
+
+### Notes
+
+- Migration policy: reversible
+
 ## [0.4.2] - 2026-12-14
 
 ### Release notes
