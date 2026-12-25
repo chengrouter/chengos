@@ -1,12 +1,14 @@
 {
   "schemaVersion": 1,
   "name": "main_chat",
-  "description": "Main chat workflow with two-stage routing: a utils/condition_router handles explicit user shortcuts (memory, need_tools, no_memory) with zero routing overhead, and an ai/decision_branch (Jev) semantically dispatches remaining requests to the smallest capable sub-workflow (no-memory-chat for stateless one-shot queries, tools_user for workspace file/document tasks, and memory_chat as the default fallback for ordinary or multi-turn conversations).",
+  "description": "Main chat workflow with two-stage routing: a utils/condition_router handles explicit user shortcuts (memory, need_tools, no_memory, web_research, knowledge_rag) with zero routing overhead, and an ai/decision_branch (Jev) semantically dispatches remaining requests to the smallest capable sub-workflow (no-memory-chat for stateless one-shot queries, web_research for public web lookups, knowledge_rag for the private knowledge base, tools_user for workspace file/document tasks, and memory_chat as the default fallback for ordinary or multi-turn conversations).",
   "tags": [
     "ai_chat"
   ],
-  "state": "draft",
+  "state": "active",
   "version": 1,
+  "isTemplate": true,
+  "isDraft": false,
   "visibility": "private",
   "definition": {
     "nodes": [
@@ -176,7 +178,9 @@
           "branch_1": "need_tools",
           "branch_2": "no_memory",
           "match_policy": "first",
-          "payload_source": "context"
+          "payload_source": "context",
+          "branch_3": "web_research",
+          "branch_4": "knowledge_rag"
         },
         "inputs": [
           {
@@ -271,6 +275,20 @@
             "name": "branch_2",
             "required": false,
             "type": "string"
+          },
+          {
+            "description": "branch_fields slot 3",
+            "group": "dynamic-array",
+            "name": "branch_3",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "branch_fields slot 4",
+            "group": "dynamic-array",
+            "name": "branch_4",
+            "required": false,
+            "type": "string"
           }
         ],
         "outputs": [
@@ -311,6 +329,18 @@
             "group": "dynamic-array",
             "name": "branch_2",
             "type": "agent_context"
+          },
+          {
+            "description": "Dynamic branch output 2",
+            "group": "dynamic-array",
+            "name": "branch_3",
+            "type": "agent_context"
+          },
+          {
+            "description": "Dynamic branch output 2",
+            "group": "dynamic-array",
+            "name": "branch_4",
+            "type": "agent_context"
           }
         ]
       },
@@ -324,7 +354,7 @@
         },
         "config": {
           "provider": "auto",
-          "routing_instruction": "Choose the route that can satisfy the user's current request with the least privilege. Choose `need_tools` whenever the request is action-oriented or requires invoking tools rather than ordinary conversation — including inspecting, searching, creating, or editing workspace files, code, or attached documents, asking what tools/capabilities are available, or any tool-calling task not covered by a more specific route. Choose `no_memory` only for self-contained, stateless one-shot text requests that need neither conversation history nor tools (such as standalone translation, text polishing, quick concept lookup, or explicit no-memory requests). Choose the fallback route for ordinary multi-turn conversation, casual chat, brainstorming, or purely conversational follow-ups that do not require tools.",
+          "routing_instruction": "Choose the route that can satisfy the user's current request with the least privilege. Choose `web_research` when the answer depends on the public web: current or recent information, an online lookup, or the content of a URL. Choose `knowledge_rag` when the user asks what their own knowledge base, notes, handbook, policies, or internal documentation says. Choose `need_tools` for action-oriented requests on workspace files, code, or attached documents, for questions about available tools, and for any tool-calling task not covered by a more specific route. Choose `no_memory` only for self-contained, stateless one-shot text requests that need neither conversation history nor tools (such as standalone translation, text polishing, quick concept lookup, or explicit no-memory requests). Choose the fallback route for ordinary multi-turn conversation, casual chat, brainstorming, or purely conversational follow-ups that do not require tools.",
           "routes": [
             {
               "id": "no_memory",
@@ -332,9 +362,19 @@
               "description": "Self-contained, stateless one-shot requests that need neither conversation history nor tools: e.g. standalone translation, text polishing, grammar check, quick factual or syntax lookup, or explicit incognito/no-memory requests."
             },
             {
+              "id": "web_research",
+              "label": "联网研究",
+              "description": "Needs information from the public web: current events, news, prices, releases or versions, anything recent or time-sensitive, looking something up online, or reading, extracting, or summarizing a web page or URL."
+            },
+            {
+              "id": "knowledge_rag",
+              "label": "私有知识库",
+              "description": "Asks what the user's own knowledge base, notes, handbook, policies, or indexed internal documentation says, by content or topic, without naming a specific file to open or edit."
+            },
+            {
               "id": "need_tools",
               "label": "文件与文档工具",
-              "description": "Action-oriented or tool-calling requests (not ordinary chat): reading, searching, creating, or editing workspace files, code, or attached documents; asking about available tools; or any task that requires calling external/workspace tools when no more specific route exists."
+              "description": "Action-oriented work in the workspace: listing, reading, searching, creating, or editing workspace files, code, or attached documents; running commands; asking about available tools; or any tool-calling task that no more specific route covers."
             }
           ],
           "route_memory": "sticky",
@@ -922,7 +962,9 @@
         "config": {
           "context_input_0": null,
           "context_input_1": null,
-          "context_input_2": null
+          "context_input_2": null,
+          "context_input_3": null,
+          "context_input_4": null
         },
         "inputs": [
           {
@@ -945,9 +987,401 @@
             "name": "context_input_2",
             "required": false,
             "type": "agent_context"
+          },
+          {
+            "description": "context_inputs slot 3",
+            "group": "dynamic-array",
+            "name": "context_input_3",
+            "required": false,
+            "type": "agent_context"
+          },
+          {
+            "description": "context_inputs slot 4",
+            "group": "dynamic-array",
+            "name": "context_input_4",
+            "required": false,
+            "type": "agent_context"
           }
         ],
         "outputs": []
+      },
+      {
+        "nodeId": "1753ee2d-88b4-5eb8-a284-72f362f76e4f",
+        "nodeType": "ai/context_merge",
+        "name": "合并-联网",
+        "position": {
+          "x": 520,
+          "y": -30
+        },
+        "config": {
+          "context_input_0": null,
+          "context_input_1": null
+        },
+        "inputs": [
+          {
+            "description": "context_inputs slot 0",
+            "group": "dynamic-array",
+            "name": "context_input_0",
+            "required": false,
+            "type": "agent_context"
+          },
+          {
+            "description": "context_inputs slot 1",
+            "group": "dynamic-array",
+            "name": "context_input_1",
+            "required": false,
+            "type": "agent_context"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "nodeId": "ae1ade7f-90a7-542d-bf79-acf13039e0c9",
+        "nodeType": "tools/subflow",
+        "name": "联网研究",
+        "position": {
+          "x": 820,
+          "y": -30
+        },
+        "config": {
+          "workflow_path": "web_research"
+        },
+        "inputs": [
+          {
+            "description": "Workflow file path (JSON format) or workflow UUID",
+            "name": "workflow_path",
+            "required": true,
+            "type": "string",
+            "x-i18n-key": "nodes.tools.subflow.inputs.workflow_path"
+          },
+          {
+            "default": false,
+            "description": "Whether to execute asynchronously; true returns immediately after start, false waits for completion",
+            "name": "async_execution",
+            "required": false,
+            "type": "boolean",
+            "x-i18n-key": "nodes.tools.subflow.inputs.async_execution"
+          },
+          {
+            "default": null,
+            "description": "Input data passed to sub-workflow (optional). Put follow-up `feedback` inside this object, not at the top level.",
+            "name": "input_data",
+            "required": false,
+            "type": "string",
+            "x-i18n-key": "nodes.tools.subflow.inputs.input_data"
+          },
+          {
+            "default": null,
+            "description": "Previous child workflow LLM context returned by an earlier subflow call. Overrides input_data.context when both are set.",
+            "name": "child_context",
+            "required": false,
+            "type": "string",
+            "x-i18n-key": "nodes.tools.subflow.inputs.child_context"
+          },
+          {
+            "default": null,
+            "description": "Upstream AgentContext (typically connected from a routing node). Serialized to child workflow's `context` input. Priority: child_context > agent_context > input_data.context.",
+            "name": "agent_context",
+            "required": false,
+            "type": "agent_context",
+            "x-i18n-key": "nodes.tools.subflow.inputs.agent_context"
+          },
+          {
+            "default": null,
+            "description": "Optional stable child-session id. Copied into child execution metadata and diagnostics.",
+            "name": "child_session_id",
+            "required": false,
+            "type": "string",
+            "x-i18n-key": "nodes.tools.subflow.inputs.child_session_id"
+          },
+          {
+            "default": null,
+            "description": "Optional dot-path in the combined result used to extract `response` before heuristic extraction.",
+            "name": "response_path",
+            "required": false,
+            "type": "string",
+            "x-i18n-key": "nodes.tools.subflow.inputs.response_path"
+          },
+          {
+            "default": null,
+            "description": "Optional dot-path in the combined result used to extract `child_context` before heuristic extraction.",
+            "name": "context_path",
+            "required": false,
+            "type": "string",
+            "x-i18n-key": "nodes.tools.subflow.inputs.context_path"
+          },
+          {
+            "default": true,
+            "description": "Whether to return the child workflow's updated context in agent_context.",
+            "name": "return_child_context",
+            "required": false,
+            "type": "boolean",
+            "x-i18n-key": "nodes.tools.subflow.inputs.return_child_context"
+          },
+          {
+            "default": true,
+            "description": "Whether to include child node outputs in result.outputs.",
+            "name": "return_node_outputs",
+            "required": false,
+            "type": "boolean",
+            "x-i18n-key": "nodes.tools.subflow.inputs.return_node_outputs"
+          },
+          {
+            "default": 100000,
+            "description": "Max serialized child context size (bytes) returned inline. Default 100_000. Oversized contexts are summarized.",
+            "format": "uint",
+            "minimum": 0,
+            "name": "child_context_max_bytes",
+            "required": false,
+            "type": "integer",
+            "x-i18n-key": "nodes.tools.subflow.inputs.child_context_max_bytes"
+          },
+          {
+            "default": null,
+            "description": "Call stack for detecting recursive calls (internal use)",
+            "name": "call_stack",
+            "required": false,
+            "type": "array",
+            "x-i18n-key": "nodes.tools.subflow.inputs.call_stack"
+          },
+          {
+            "default": 300,
+            "description": "Timeout in seconds",
+            "format": "uint64",
+            "minimum": 0,
+            "name": "timeout_seconds",
+            "required": false,
+            "type": "integer",
+            "x-i18n-key": "nodes.tools.subflow.inputs.timeout_seconds"
+          },
+          {
+            "default": 10,
+            "description": "Maximum number of parallel nodes",
+            "format": "uint",
+            "minimum": 0,
+            "name": "max_parallelism",
+            "required": false,
+            "type": "integer",
+            "x-i18n-key": "nodes.tools.subflow.inputs.max_parallelism"
+          }
+        ],
+        "outputs": [
+          {
+            "description": "Sub-workflow execution status",
+            "name": "status",
+            "type": "string"
+          },
+          {
+            "description": "Sub-workflow output data as AgentContext",
+            "name": "agent_context",
+            "type": "agent_context"
+          },
+          {
+            "description": "Execution time in milliseconds",
+            "format": {},
+            "name": "elapsed_ms",
+            "type": "integer"
+          },
+          {
+            "description": "Error message (if execution failed)",
+            "name": "error",
+            "type": "string"
+          },
+          {
+            "description": "Execution result summary",
+            "name": "summary",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "nodeId": "2dfafd47-bbb9-55c3-8d84-f32a7518fc36",
+        "nodeType": "ai/context_merge",
+        "name": "合并-知识库",
+        "position": {
+          "x": 520,
+          "y": 1130
+        },
+        "config": {
+          "context_input_0": null,
+          "context_input_1": null
+        },
+        "inputs": [
+          {
+            "description": "context_inputs slot 0",
+            "group": "dynamic-array",
+            "name": "context_input_0",
+            "required": false,
+            "type": "agent_context"
+          },
+          {
+            "description": "context_inputs slot 1",
+            "group": "dynamic-array",
+            "name": "context_input_1",
+            "required": false,
+            "type": "agent_context"
+          }
+        ],
+        "outputs": []
+      },
+      {
+        "nodeId": "376bbdaa-4f87-5ebc-aff1-8269af7beacd",
+        "nodeType": "tools/subflow",
+        "name": "私有知识库",
+        "position": {
+          "x": 820,
+          "y": 1130
+        },
+        "config": {
+          "workflow_path": "knowledge_rag"
+        },
+        "inputs": [
+          {
+            "description": "Workflow file path (JSON format) or workflow UUID",
+            "name": "workflow_path",
+            "required": true,
+            "type": "string",
+            "x-i18n-key": "nodes.tools.subflow.inputs.workflow_path"
+          },
+          {
+            "default": false,
+            "description": "Whether to execute asynchronously; true returns immediately after start, false waits for completion",
+            "name": "async_execution",
+            "required": false,
+            "type": "boolean",
+            "x-i18n-key": "nodes.tools.subflow.inputs.async_execution"
+          },
+          {
+            "default": null,
+            "description": "Input data passed to sub-workflow (optional). Put follow-up `feedback` inside this object, not at the top level.",
+            "name": "input_data",
+            "required": false,
+            "type": "string",
+            "x-i18n-key": "nodes.tools.subflow.inputs.input_data"
+          },
+          {
+            "default": null,
+            "description": "Previous child workflow LLM context returned by an earlier subflow call. Overrides input_data.context when both are set.",
+            "name": "child_context",
+            "required": false,
+            "type": "string",
+            "x-i18n-key": "nodes.tools.subflow.inputs.child_context"
+          },
+          {
+            "default": null,
+            "description": "Upstream AgentContext (typically connected from a routing node). Serialized to child workflow's `context` input. Priority: child_context > agent_context > input_data.context.",
+            "name": "agent_context",
+            "required": false,
+            "type": "agent_context",
+            "x-i18n-key": "nodes.tools.subflow.inputs.agent_context"
+          },
+          {
+            "default": null,
+            "description": "Optional stable child-session id. Copied into child execution metadata and diagnostics.",
+            "name": "child_session_id",
+            "required": false,
+            "type": "string",
+            "x-i18n-key": "nodes.tools.subflow.inputs.child_session_id"
+          },
+          {
+            "default": null,
+            "description": "Optional dot-path in the combined result used to extract `response` before heuristic extraction.",
+            "name": "response_path",
+            "required": false,
+            "type": "string",
+            "x-i18n-key": "nodes.tools.subflow.inputs.response_path"
+          },
+          {
+            "default": null,
+            "description": "Optional dot-path in the combined result used to extract `child_context` before heuristic extraction.",
+            "name": "context_path",
+            "required": false,
+            "type": "string",
+            "x-i18n-key": "nodes.tools.subflow.inputs.context_path"
+          },
+          {
+            "default": true,
+            "description": "Whether to return the child workflow's updated context in agent_context.",
+            "name": "return_child_context",
+            "required": false,
+            "type": "boolean",
+            "x-i18n-key": "nodes.tools.subflow.inputs.return_child_context"
+          },
+          {
+            "default": true,
+            "description": "Whether to include child node outputs in result.outputs.",
+            "name": "return_node_outputs",
+            "required": false,
+            "type": "boolean",
+            "x-i18n-key": "nodes.tools.subflow.inputs.return_node_outputs"
+          },
+          {
+            "default": 100000,
+            "description": "Max serialized child context size (bytes) returned inline. Default 100_000. Oversized contexts are summarized.",
+            "format": "uint",
+            "minimum": 0,
+            "name": "child_context_max_bytes",
+            "required": false,
+            "type": "integer",
+            "x-i18n-key": "nodes.tools.subflow.inputs.child_context_max_bytes"
+          },
+          {
+            "default": null,
+            "description": "Call stack for detecting recursive calls (internal use)",
+            "name": "call_stack",
+            "required": false,
+            "type": "array",
+            "x-i18n-key": "nodes.tools.subflow.inputs.call_stack"
+          },
+          {
+            "default": 300,
+            "description": "Timeout in seconds",
+            "format": "uint64",
+            "minimum": 0,
+            "name": "timeout_seconds",
+            "required": false,
+            "type": "integer",
+            "x-i18n-key": "nodes.tools.subflow.inputs.timeout_seconds"
+          },
+          {
+            "default": 10,
+            "description": "Maximum number of parallel nodes",
+            "format": "uint",
+            "minimum": 0,
+            "name": "max_parallelism",
+            "required": false,
+            "type": "integer",
+            "x-i18n-key": "nodes.tools.subflow.inputs.max_parallelism"
+          }
+        ],
+        "outputs": [
+          {
+            "description": "Sub-workflow execution status",
+            "name": "status",
+            "type": "string"
+          },
+          {
+            "description": "Sub-workflow output data as AgentContext",
+            "name": "agent_context",
+            "type": "agent_context"
+          },
+          {
+            "description": "Execution time in milliseconds",
+            "format": {},
+            "name": "elapsed_ms",
+            "type": "integer"
+          },
+          {
+            "description": "Error message (if execution failed)",
+            "name": "error",
+            "type": "string"
+          },
+          {
+            "description": "Execution result summary",
+            "name": "summary",
+            "type": "string"
+          }
+        ]
       },
       {
         "nodeId": "f841627e-6217-4f4e-a0e8-8c55bed22c0e",
@@ -1181,6 +1615,62 @@
         "sourcePort": "agent_context",
         "targetNode": "ef5cad0e-58ae-420a-a492-4070b0e99be2",
         "targetPort": "context_input_2"
+      },
+      {
+        "edgeId": "bc6a749f-2a05-539d-933b-007d88f1cc26",
+        "sourceNode": "2b4513b5-1014-47b6-beb8-af6a8bf02296",
+        "sourcePort": "branch_3",
+        "targetNode": "1753ee2d-88b4-5eb8-a284-72f362f76e4f",
+        "targetPort": "context_input_1"
+      },
+      {
+        "edgeId": "7b045455-c4fb-5d45-b1d0-67352cc53967",
+        "sourceNode": "54865da9-5fda-40c1-b3df-657a12154fb5",
+        "sourcePort": "route_web_research",
+        "targetNode": "1753ee2d-88b4-5eb8-a284-72f362f76e4f",
+        "targetPort": "context_input_0"
+      },
+      {
+        "edgeId": "9b7d853a-6704-56b9-b58e-d0b191a05d66",
+        "sourceNode": "1753ee2d-88b4-5eb8-a284-72f362f76e4f",
+        "sourcePort": "context",
+        "targetNode": "ae1ade7f-90a7-542d-bf79-acf13039e0c9",
+        "targetPort": "agent_context"
+      },
+      {
+        "edgeId": "64ced1ba-0fdf-5d0d-bb8e-4e806204db32",
+        "sourceNode": "ae1ade7f-90a7-542d-bf79-acf13039e0c9",
+        "sourcePort": "agent_context",
+        "targetNode": "ef5cad0e-58ae-420a-a492-4070b0e99be2",
+        "targetPort": "context_input_3"
+      },
+      {
+        "edgeId": "8cc39e06-dcb3-5604-b49f-ca9d609ff6a8",
+        "sourceNode": "2b4513b5-1014-47b6-beb8-af6a8bf02296",
+        "sourcePort": "branch_4",
+        "targetNode": "2dfafd47-bbb9-55c3-8d84-f32a7518fc36",
+        "targetPort": "context_input_1"
+      },
+      {
+        "edgeId": "5286c79b-6aa0-5cf4-b47b-9bc73e5d2f5f",
+        "sourceNode": "54865da9-5fda-40c1-b3df-657a12154fb5",
+        "sourcePort": "route_knowledge_rag",
+        "targetNode": "2dfafd47-bbb9-55c3-8d84-f32a7518fc36",
+        "targetPort": "context_input_0"
+      },
+      {
+        "edgeId": "3413f3a7-4719-59f3-8c28-2b2d5800f6ce",
+        "sourceNode": "2dfafd47-bbb9-55c3-8d84-f32a7518fc36",
+        "sourcePort": "context",
+        "targetNode": "376bbdaa-4f87-5ebc-aff1-8269af7beacd",
+        "targetPort": "agent_context"
+      },
+      {
+        "edgeId": "99e9ec6e-7dc7-5a2b-bb6c-480b0ebdc701",
+        "sourceNode": "376bbdaa-4f87-5ebc-aff1-8269af7beacd",
+        "sourcePort": "agent_context",
+        "targetNode": "ef5cad0e-58ae-420a-a492-4070b0e99be2",
+        "targetPort": "context_input_4"
       },
       {
         "edgeId": "1530876d-46fc-4c4f-b892-e0302d4cb1a2",

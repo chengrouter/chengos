@@ -131,3 +131,69 @@ hold_previous_threshold = 1.0
 dataset = "routing-eval-v2"
 sample_size = 90
 measured_at = "2026-09-24"
+
+# ── Cloudflare Clef (Workers AI) ─────────────────────────────────────────────
+# Measured 2026-12-24 with the Clef harness on routing-eval-v2 (157 cases), all
+# four Clef models answering every case. Thresholds were chosen on the same
+# cases they are scored on, so expect somewhat worse results on new traffic.
+# clef-2 and clef have wide stable plateaus and no multi-intent misroute beyond
+# the one residual class; clef-flash and clef-omni have none and stay uncalibrated.
+# Follow-up detection is directional only (10 follow-ups per language).
+#
+#   clef-2  en 89/90, 0 misroutes;  zh 67/67, 0 misroutes
+#   clef    en 90/90, 0 misroutes;  zh 66/67, 1 misroute
+#
+# Hold thresholds are shared by every Clef profile: follow-ups 0.50, previous
+# route 0.30.
+
+[[profiles]]
+id = "clef-2/en/routing-v2"
+provider = "clef"
+model = "clef-2"
+language = "en"
+task = "routing"
+select_threshold = 0.80
+hold_follow_up_threshold = 0.50
+hold_previous_threshold = 0.30
+dataset = "routing-eval-v2"
+sample_size = 90
+measured_at = "2026-12-24"
+
+[[profiles]]
+id = "clef-2/zh/routing-v2"
+provider = "clef"
+model = "clef-2"
+language = "zh"
+task = "routing"
+select_threshold = 0.80
+hold_follow_up_threshold = 0.50
+hold_previous_threshold = 0.30
+dataset = "routing-eval-v2"
+sample_size = 67
+measured_at = "2026-12-24"
+
+[[profiles]]
+id = "clef/en/routing-v2"
+provider = "clef"
+model = "clef"
+language = "en"
+task = "routing"
+select_threshold = 0.80
+hold_follow_up_threshold = 0.50
+hold_previous_threshold = 0.30
+dataset = "routing-eval-v2"
+sample_size = 90
+measured_at = "2026-12-24"
+
+[[profiles]]
+id = "clef/zh/routing-v2"
+provider = "clef"
+model = "clef"
+language = "zh"
+task = "routing"
+select_threshold = 0.75
+hold_follow_up_threshold = 0.50
+hold_previous_threshold = 0.30
+dataset = "routing-eval-v2"
+sample_size = 67
+measured_at = "2026-12-24"

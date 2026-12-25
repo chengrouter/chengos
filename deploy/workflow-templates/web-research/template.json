@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "key": "web-research",
+  "version": "1.0.0",
+  "name": "web_research",
+  "description": "ReAct agent limited to read-only web tools: search, page fetching and article extraction through tools/web, plus tools/browser for pages that need JavaScript. No file, shell, mail, download, login, or page-interaction capability. Used as the web_research sub-workflow of main_chat.",
+  "sortOrder": 100,
+  "enabledByDefault": true
+}

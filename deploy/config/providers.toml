@@ -320,6 +320,34 @@ title = "Pinned Model (empty = deployment default)"
 required = false
 secret = false
 
+# Cloudflare Clef on Workers AI: same role as Jev, equally not a chat provider.
+[credential_schemas.clef]
+name = "Cloudflare Clef"
+[[credential_schemas.clef.fields]]
+name = "account_id"
+type = "string"
+title = "Cloudflare Account ID"
+required = true
+secret = false
+[[credential_schemas.clef.fields]]
+name = "api_token"
+type = "string"
+title = "API Token (Workers AI permission)"
+required = true
+secret = true
+[[credential_schemas.clef.fields]]
+name = "model"
+type = "string"
+title = "Pinned Model (clef-flash, clef-omni; empty = deployment default)"
+required = false
+secret = false
+[[credential_schemas.clef.fields]]
+name = "endpoint"
+type = "string"
+title = "Endpoint Override (approved HTTPS relay only)"
+required = false
+secret = false
+
 # ---------- Translation provider credentials ----------
 
 [credential_schemas.translation_deepl]
@@ -451,6 +479,22 @@ pattern = "tts-*"
 
 [providers.openai.model_overrides.capabilities]
 output_modalities = ["audio"]
+
+# ChengAPI 网关：一个地址、一个密钥，背后是多家厂商的模型。
+# 模型列表与能力（工具、视觉、上下文窗口等）由网关的 /v1/models 提供，运行时学习；
+# 网关未说明的能力保持关闭。如需强制指定，可在此添加 model_overrides（优先级更高）。
+[providers.chengapi]
+name = "ChengAPI"
+type = "builtin"
+credential_schema = "api_key_with_endpoint"
+supports_chat = true
+supports_embedding = true
+supports_reranker = false
+fetch_models_enabled = true
+
+[providers.chengapi.behavior]
+protocol_family = "open_ai_chat_completions"
+tool_call_recovery = "disabled"
 
 [providers.anthropic]
 name = "Anthropic (Claude)"

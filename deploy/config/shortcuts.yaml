@@ -43,6 +43,18 @@ shortcuts:
     value:
       no_memory: true
 
+  - name: Web Research
+    description: Search the web and read pages, with sources
+    route_mode: always
+    value:
+      web_research: true
+
+  - name: Knowledge Base
+    description: Answer from the workspace's private knowledge base
+    route_mode: always
+    value:
+      knowledge_rag: true
+
   - name: test
     description: Route to the test branch
     route_mode: always

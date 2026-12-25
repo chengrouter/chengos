@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "key": "knowledge-rag",
+  "version": "1.0.0",
+  "name": "knowledge_rag",
+  "description": "Retrieval-augmented answers from the workspace's private knowledge base: selects the default knowledge base, embeds the question with the model it was indexed with, retrieves from Qdrant, and answers with numbered citations. When the workspace has no queryable knowledge base, retrieval is skipped and the assistant says so. Used as the knowledge_rag sub-workflow of main_chat.",
+  "sortOrder": 110,
+  "enabledByDefault": true
+}

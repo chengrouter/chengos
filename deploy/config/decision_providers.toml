@@ -28,6 +28,30 @@ server_key_env = "JEV_API_KEY"
 default_ms = 1500
 max_ms = 10000
 
+[clef]
+# Cloudflare Clef on Workers AI: same typed questions as Jev, called as
+# {endpoint}/accounts/<account>/ai/run/@cf/cloudflare/<model>. A user credential
+# may override the base URL with an approved HTTPS relay.
+endpoint = "https://api.cloudflare.com/client/v4"
+# Measured 2026-12-24: clef-2 has calibration profiles and no misroutes on routing-eval-v2.
+default_model = "clef-2"
+# Deployment-managed account and token, used when a node selects no credential.
+# Both must be set. The token needs the Workers AI permission.
+server_account_env = "CLEF_ACCOUNT_ID"
+server_key_env = "CLEF_API_TOKEN"
+
+# Hosted context window in tokens (developers.cloudflare.com, 2026-12-24).
+[clef.models]
+clef-flash = 24576
+clef-omni = 64000
+clef = 65536
+clef-2 = 65536
+
+[clef.timeout]
+# Measured 2026-12-24: warm p95 0.7-1.0 s for clef and clef-2; wider than Jev for new connections (~1 s).
+default_ms = 3000
+max_ms = 10000
+
 [llm_choice]
 # Largest reply of a Choice decision. The answer is one small JSON object, so
 # a model that does not think stops long before this; the headroom is for
