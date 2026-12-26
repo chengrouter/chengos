@@ -22,6 +22,26 @@ Every release section must declare its rollback compatibility so operators and
 
 ## [Unreleased]
 
+## [0.4.4] - 2026-12-26
+
+### Release notes
+
+ChengOS v0.4.4 adds LLM reasoning effort controls across providers, introduces social media publishing workflows and browser-extension publishing for YouTube Studio, adds resumable large-file artifact uploads, and fixes canvas drag-and-drop on Windows Desktop.
+
+- LLM Reasoning Effort: Configurable reasoning effort setting across supported LLM providers with matching editor labels and node locale updates.
+- Social Publishing & Media Extension: New social post storage, publish targets, workflow nodes (social/create_post, social/update_post_copy, social/get_post_status), social-publishing template, editor publishing pages, and YouTube Studio browser extension publishing.
+- Large File Uploads: Resumable artifact uploads for large media files and direct download redirect bypass.
+- Windows Desktop Fix: Disabled Tauri's native drag-drop interceptor on WebView2 so dragging nodes and workflows onto the canvas works reliably on Windows.
+- Code Index Fix: Respects directory-level .gitignore rules for files inside ignored directories.
+
+### Changed
+
+- chore(deploy): sync config and workflow-templates for v0.4.4
+
+### Notes
+
+- Migration policy: reversible
+
 ## [0.4.3] - 2026-12-25
 
 ### Release notes
