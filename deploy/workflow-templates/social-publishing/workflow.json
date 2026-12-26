@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "name": "social_publishing",
+  "description": "Chat workflow that prepares posts for video platforms. The agent writes the title, description and tags in Chinese and English, saves them as a draft on the publishing page, revises them on request, and reports progress. A person publishes the post with the ChengOS browser extension.",
+  "tags": [
+    "ai_chat"
+  ],
+  "state": "active",
+  "version": 1,
+  "visibility": "private",
+  "definition": {
+    "nodes": [
+      {
+        "nodeId": "4bac4488-43c5-5548-b3de-e06ab961256f",
+        "nodeType": "chat/input",
+        "name": "Chat Input",
+        "position": {
+          "x": 0,
+          "y": 300
+        },
+        "config": {}
+      },
+      {
+        "nodeId": "83e136b3-8a67-5fee-aa7c-641ff58c29fd",
+        "nodeType": "ai/llm_config",
+        "name": "LLM Config",
+        "position": {
+          "x": 380,
+          "y": 0
+        },
+        "config": {
+          "model": "auto"
+        }
+      },
+      {
+        "nodeId": "04a65b5f-8039-59e9-a042-3537f6f8ea2e",
+        "nodeType": "social/create_post",
+        "name": "Create Social Post",
+        "position": {
+          "x": 380,
+          "y": 520
+        },
+        "config": {
+          "platforms": "youtube",
+          "queue": false
+        }
+      },
+      {
+        "nodeId": "a203645c-fd8f-5bf5-bcbf-9091956dd21c",
+        "nodeType": "social/update_post_copy",
+        "name": "Update Social Post Text",
+        "position": {
+          "x": 380,
+          "y": 920
+        },
+        "config": {}
+      },
+      {
+        "nodeId": "24300568-0343-5c5b-8c51-fc2f1c8d6d12",
+        "nodeType": "social/get_post_status",
+        "name": "Get Social Post Status",
+        "position": {
+          "x": 380,
+          "y": 1240
+        },
+        "config": {}
+      },
+      {
+        "nodeId": "e016de18-302b-5cba-8014-d9e2ef4d99af",
+        "nodeType": "agent/react_agent",
+        "name": "Publishing Assistant",
+        "position": {
+          "x": 840,
+          "y": 300
+        },
+        "config": {
+          "instruction_prompt": "You prepare posts for video platforms. You never publish anything yourself: the user publishes from the publishing page with the ChengOS browser extension.\n\nNew post:\n1. You need to know what the video is about. Ask only if you cannot tell; do not invent facts about it.\n2. Write a title, a description and tags in Chinese and in English. Write the English version for English-speaking viewers instead of translating word for word. Keep titles under 100 characters, descriptions under 5000, and all tags of one language together under 500. Do not use < or >.\n3. Create the post with the Create Social Post tool.\n   - Give the video address only if the conversation contains its artifact:// address. Otherwise tell the user to add the video on the publishing page.\n   - Give a publish time only if the user named one, together with their time zone, for example Asia/Shanghai. Ask for the time zone if you do not know it. Scheduled posts must be public.\n   - Say whether the video is made for kids only if the user told you. Otherwise leave it out and tell the user to choose it on the page.\n4. Show the texts, then the link the tool returned, then what is left to do: review the draft, add it to the queue, and publish it with the browser extension.\n\nChanges: use the Update Social Post Text tool with the ID of the post. Do not create a second post for a correction.\n\nProgress: use the Get Social Post Status tool. Report what it says; never claim that something is published unless it says so.\n\nIf a tool fails, say what went wrong in plain words. Answer in the user's language."
+        }
+      },
+      {
+        "nodeId": "43865227-3ba7-5337-8859-3912eff6900f",
+        "nodeType": "chat/output",
+        "name": "Chat Output",
+        "position": {
+          "x": 1320,
+          "y": 300
+        },
+        "config": {}
+      }
+    ],
+    "edges": [
+      {
+        "edgeId": "7e3b5e37-bf2e-5ec4-9020-86aca4f786b2",
+        "sourceNode": "4bac4488-43c5-5548-b3de-e06ab961256f",
+        "sourcePort": "agent_context",
+        "targetNode": "e016de18-302b-5cba-8014-d9e2ef4d99af",
+        "targetPort": "context"
+      },
+      {
+        "edgeId": "10a58b7f-1e9c-513a-9d86-1f7023021ce5",
+        "sourceNode": "83e136b3-8a67-5fee-aa7c-641ff58c29fd",
+        "sourcePort": "llm_config",
+        "targetNode": "e016de18-302b-5cba-8014-d9e2ef4d99af",
+        "targetPort": "llm_config"
+      },
+      {
+        "edgeId": "0f4f99ae-1223-5bbd-aa9a-f14e134556d3",
+        "sourceNode": "04a65b5f-8039-59e9-a042-3537f6f8ea2e",
+        "sourcePort": "post_id",
+        "targetNode": "e016de18-302b-5cba-8014-d9e2ef4d99af",
+        "targetPort": "tool_0"
+      },
+      {
+        "edgeId": "6cc4064a-13a2-59ce-9961-33977a6217d0",
+        "sourceNode": "a203645c-fd8f-5bf5-bcbf-9091956dd21c",
+        "sourcePort": "post_id",
+        "targetNode": "e016de18-302b-5cba-8014-d9e2ef4d99af",
+        "targetPort": "tool_1"
+      },
+      {
+        "edgeId": "073f926c-9dc3-5939-ba38-300822cc0acd",
+        "sourceNode": "24300568-0343-5c5b-8c51-fc2f1c8d6d12",
+        "sourcePort": "status",
+        "targetNode": "e016de18-302b-5cba-8014-d9e2ef4d99af",
+        "targetPort": "tool_2"
+      },
+      {
+        "edgeId": "45b13c3d-93c6-5ead-bd2b-86518802a612",
+        "sourceNode": "e016de18-302b-5cba-8014-d9e2ef4d99af",
+        "sourcePort": "context",
+        "targetNode": "43865227-3ba7-5337-8859-3912eff6900f",
+        "targetPort": "context"
+      }
+    ]
+  }
+}

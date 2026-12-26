@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "key": "social-publishing",
+  "version": "1.0.0",
+  "name": "social_publishing",
+  "description": "Chat workflow that prepares posts for video platforms. The agent writes the title, description and tags in Chinese and English, saves them as a draft on the publishing page, revises them on request, and reports progress. A person publishes the post with the ChengOS browser extension.",
+  "sortOrder": 120,
+  "enabledByDefault": true
+}

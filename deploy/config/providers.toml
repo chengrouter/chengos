@@ -421,6 +421,9 @@ secret = false
 # - capabilities 描述模型/API 能做什么；behavior 描述适配层如何处理厂商差异
 # - [[providers.X.model_overrides]] 按 pattern（精确名或尾部通配 *）覆盖差异，
 #   最具体的匹配生效；provider 级默认即为兜底，无需配置 pattern = "*"
+# - [[providers.X.reasoning_overrides]] 声明思考（reasoning）的控制方式，独立匹配，
+#   不影响 model_overrides。缺省的档位取最接近的一档；缺省 off 表示无法关闭思考；
+#   未匹配的型号不发送任何思考字段
 # - 声明必须与 provider 实现一致，不得提前声明未实现的能力
 
 [providers.openai]
@@ -480,6 +483,120 @@ pattern = "tts-*"
 [providers.openai.model_overrides.capabilities]
 output_modalities = ["audio"]
 
+# Chat Completions 接口不支持这两个型号的 function calling（需要 Responses API）。
+[[providers.openai.model_overrides]]
+pattern = "gpt-6-astra*"
+
+[providers.openai.model_overrides.capabilities]
+native_tool_calling = false
+streaming_tool_calling = false
+parallel_tool_calling = false
+
+[[providers.openai.model_overrides]]
+pattern = "gpt-6.1-sol*"
+
+[providers.openai.model_overrides.capabilities]
+native_tool_calling = false
+streaming_tool_calling = false
+parallel_tool_calling = false
+
+# 思考（reasoning）规则：请求字段、各档位取值、以及相关参数限制。
+# 只登记已核对官方文档的型号；末尾的通配兜底不发送思考字段，只处理
+# 所有推理模型共有的参数差异（max_completion_tokens、采样参数）。
+[[providers.openai.reasoning_overrides]]
+models = ["o1", "o1-2024-12-17", "o3", "o3-2*", "o3-mini*", "o4-mini*"]
+
+[providers.openai.reasoning_overrides.reasoning]
+wire = "openai_effort"
+low = "low"
+medium = "medium"
+high = "high"
+active_by_default = true
+omit_sampling = "always"
+max_completion_tokens = true
+
+[[providers.openai.reasoning_overrides]]
+models = ["gpt-5", "gpt-5-2*", "gpt-5-mini*", "gpt-5-nano*"]
+
+[providers.openai.reasoning_overrides.reasoning]
+wire = "openai_effort"
+off = "minimal"
+low = "low"
+medium = "medium"
+high = "high"
+active_by_default = true
+omit_sampling = "always"
+max_completion_tokens = true
+
+# 默认不思考，此时仍接受 temperature / top_p。
+[[providers.openai.reasoning_overrides]]
+models = ["gpt-5.1", "gpt-5.1-2*", "gpt-5.2", "gpt-5.2-2*", "gpt-5.4", "gpt-5.4-2*"]
+
+[providers.openai.reasoning_overrides.reasoning]
+wire = "openai_effort"
+off = "none"
+low = "low"
+medium = "medium"
+high = "high"
+omit_sampling = "when_thinking"
+max_completion_tokens = true
+
+[[providers.openai.reasoning_overrides]]
+models = ["gpt-5.5", "gpt-5.5-2*", "gpt-5.6", "gpt-5.6-2*"]
+
+[providers.openai.reasoning_overrides.reasoning]
+wire = "openai_effort"
+off = "none"
+low = "low"
+medium = "medium"
+high = "high"
+active_by_default = true
+omit_sampling = "always"
+max_completion_tokens = true
+
+# Chat Completions 仅在 reasoning_effort = none 时允许 function calling。
+[[providers.openai.reasoning_overrides]]
+models = ["gpt-6-sol", "gpt-6-sol-2*", "gpt-6-luna", "gpt-6-luna-2*"]
+
+[providers.openai.reasoning_overrides.reasoning]
+wire = "openai_effort"
+off = "none"
+low = "low"
+medium = "medium"
+high = "high"
+active_by_default = true
+omit_sampling = "always"
+max_completion_tokens = true
+tools_require_off = true
+
+# 无法关闭思考。
+[[providers.openai.reasoning_overrides]]
+models = ["gpt-6-astra*", "gpt-6.1-sol*", "gpt-6.2-astra*", "gpt-6.2-sol*", "gpt-6.3-astra*"]
+
+[providers.openai.reasoning_overrides.reasoning]
+wire = "openai_effort"
+low = "low"
+medium = "medium"
+high = "high"
+active_by_default = true
+omit_sampling = "always"
+max_completion_tokens = true
+
+[[providers.openai.reasoning_overrides]]
+models = ["o1*", "o3*", "o4*", "gpt-5*", "gpt-6*"]
+
+[providers.openai.reasoning_overrides.reasoning]
+active_by_default = true
+omit_sampling = "always"
+max_completion_tokens = true
+
+# 非推理的对话型号，沿用普通参数。
+[[providers.openai.reasoning_overrides]]
+models = ["gpt-5-chat*"]
+
+[providers.openai.reasoning_overrides.reasoning]
+wire = "none"
+
 # ChengAPI 网关：一个地址、一个密钥，背后是多家厂商的模型。
 # 模型列表与能力（工具、视觉、上下文窗口等）由网关的 /v1/models 提供，运行时学习；
 # 网关未说明的能力保持关闭。如需强制指定，可在此添加 model_overrides（优先级更高）。
@@ -514,9 +631,98 @@ input_modalities = ["text", "image"]
 context_window = 200000
 max_input_tokens = 200000
 
+# API 拒绝同时出现 temperature 与 top_p（Claude 4.5 起），且 temperature 上限为 1。
+[providers.anthropic.capabilities.sampling]
+temperature_max = 1.0
+temperature_top_p_exclusive = true
+
 [providers.anthropic.behavior]
 protocol_family = "anthropic_messages"
 tool_call_recovery = "disabled"
+
+# Claude 3 系列允许两者同时出现。
+[[providers.anthropic.model_overrides]]
+pattern = "claude-3*"
+
+[providers.anthropic.model_overrides.capabilities.sampling]
+temperature_top_p_exclusive = false
+
+# 思考规则。4.7 及以后的型号任何情况下都不接受自定义采样参数。
+# 未登记的型号不发送思考字段。
+# 无法关闭思考：
+[[providers.anthropic.reasoning_overrides]]
+models = [
+    "claude-opus-5-5*",
+    "claude-opus-5-6*",
+    "claude-sonnet-5-5*",
+    "claude-sonnet-5-6*",
+    "claude-fable-5*",
+    "claude-mythos-5*",
+]
+
+[providers.anthropic.reasoning_overrides.reasoning]
+wire = "anthropic_adaptive"
+low = "low"
+medium = "medium"
+high = "high"
+active_by_default = true
+omit_sampling = "always"
+replay = "signed"
+
+[[providers.anthropic.reasoning_overrides]]
+models = [
+    "claude-opus-5",
+    "claude-opus-5-202*",
+    "claude-sonnet-5",
+    "claude-sonnet-5-202*",
+    "claude-haiku-5-5*",
+]
+
+[providers.anthropic.reasoning_overrides.reasoning]
+wire = "anthropic_adaptive"
+off = "disabled"
+low = "low"
+medium = "medium"
+high = "high"
+active_by_default = true
+omit_sampling = "always"
+replay = "signed"
+
+[[providers.anthropic.reasoning_overrides]]
+models = ["claude-opus-4-7*", "claude-opus-4-8*"]
+
+[providers.anthropic.reasoning_overrides.reasoning]
+wire = "anthropic_adaptive"
+off = "disabled"
+low = "low"
+medium = "medium"
+high = "high"
+omit_sampling = "always"
+replay = "signed"
+
+[[providers.anthropic.reasoning_overrides]]
+models = ["claude-opus-4-6*", "claude-sonnet-4-6*"]
+
+[providers.anthropic.reasoning_overrides.reasoning]
+wire = "anthropic_adaptive"
+off = "disabled"
+low = "low"
+medium = "medium"
+high = "high"
+omit_sampling = "when_thinking"
+replay = "signed"
+
+[[providers.anthropic.reasoning_overrides]]
+models = ["claude-opus-4-5*", "claude-haiku-4-5*"]
+
+[providers.anthropic.reasoning_overrides.reasoning]
+wire = "anthropic_budget"
+off = "disabled"
+low = "2048"
+medium = "8192"
+high = "16384"
+omit_sampling = "when_thinking"
+replay = "signed"
 
 [providers.ollama]
 name = "Ollama"
@@ -837,6 +1043,84 @@ pattern = "gemini-2.5-flash-image*"
 [providers.gemini.model_overrides.capabilities]
 output_modalities = ["image"]
 
+# 思考规则。Gemini 3 及以后在工具循环中必须回传 thoughtSignature（replay = signed）。
+[[providers.gemini.reasoning_overrides]]
+models = ["gemini-2.5-flash", "gemini-2.5-flash-lite*", "gemini-2.5-flash-preview*"]
+
+[providers.gemini.reasoning_overrides.reasoning]
+wire = "gemini_budget"
+off = "0"
+low = "1024"
+medium = "8192"
+high = "24576"
+active_by_default = true
+
+# 2.5 Pro 不能关闭思考，128 是允许的最小预算。
+[[providers.gemini.reasoning_overrides]]
+models = ["gemini-2.5-pro*"]
+
+[providers.gemini.reasoning_overrides.reasoning]
+wire = "gemini_budget"
+off = "128"
+low = "1024"
+medium = "8192"
+high = "24576"
+active_by_default = true
+
+[[providers.gemini.reasoning_overrides]]
+models = ["gemini-3-pro-preview*"]
+
+[providers.gemini.reasoning_overrides.reasoning]
+wire = "gemini_level"
+low = "low"
+high = "high"
+active_by_default = true
+replay = "signed"
+
+[[providers.gemini.reasoning_overrides]]
+models = [
+    "gemini-3.1-pro-preview*",
+    "gemini-3.8-flash*",
+    "gemini-4-carbon*",
+    "gemini-4-neon*",
+    "gemini-4-hydrogen*",
+]
+
+[providers.gemini.reasoning_overrides.reasoning]
+wire = "gemini_level"
+low = "low"
+medium = "medium"
+high = "high"
+active_by_default = true
+replay = "signed"
+
+[[providers.gemini.reasoning_overrides]]
+models = [
+    "gemini-3-flash-preview*",
+    "gemini-3.1-flash-lite",
+    "gemini-3.1-flash-lite-preview*",
+    "gemini-3.5-flash-lite*",
+    "gemini-3.6-flash*",
+    "gemini-helium*",
+]
+
+[providers.gemini.reasoning_overrides.reasoning]
+wire = "gemini_level"
+off = "minimal"
+low = "low"
+medium = "medium"
+high = "high"
+active_by_default = true
+replay = "signed"
+
+# 其它型号：不发送思考字段，但仍需回传签名。
+[[providers.gemini.reasoning_overrides]]
+models = ["gemini-3*", "gemini-4*"]
+
+[providers.gemini.reasoning_overrides.reasoning]
+active_by_default = true
+replay = "signed"
+
 [providers.deepseek]
 name = "DeepSeek"
 type = "openai_compatible"
@@ -855,7 +1139,8 @@ streaming_tool_calling = true
 system_message = "native"
 input_modalities = ["text"]
 max_output_tokens = 8192
-# deepseek-chat / deepseek-reasoner: 64K context.
+# deepseek-chat / deepseek-reasoner: 64K context（已于 2026-07-24 停用，保留旧值）。
+# 现役型号的上限见下方 model_overrides。
 context_window = 65536
 max_input_tokens = 65536
 
@@ -870,6 +1155,9 @@ pattern = "deepseek-flash"
 
 [providers.deepseek.model_overrides.capabilities]
 input_modalities = ["text", "image"]
+context_window = 1000000
+max_input_tokens = 1000000
+max_output_tokens = 384000
 
 # These retired aliases are temporarily routed by DeepSeek to V4.1 Flash.
 [[providers.deepseek.model_overrides]]
@@ -877,12 +1165,40 @@ pattern = "deepseek-v4-flash"
 
 [providers.deepseek.model_overrides.capabilities]
 input_modalities = ["text", "image"]
+context_window = 1000000
+max_input_tokens = 1000000
+max_output_tokens = 384000
 
 [[providers.deepseek.model_overrides]]
 pattern = "deepseek-v4-flash-vision-exp"
 
 [providers.deepseek.model_overrides.capabilities]
 input_modalities = ["text", "image"]
+context_window = 1000000
+max_input_tokens = 1000000
+max_output_tokens = 384000
+
+[[providers.deepseek.model_overrides]]
+pattern = "deepseek-v4-pro"
+
+[providers.deepseek.model_overrides.capabilities]
+context_window = 1000000
+max_input_tokens = 1000000
+max_output_tokens = 384000
+
+# 思考规则。默认即开启思考；带 tools 的请求必须回传历史 reasoning_content，
+# 否则返回 400（replay = text）。API 没有 medium 档，官方将其映射为 high。
+[[providers.deepseek.reasoning_overrides]]
+models = ["deepseek-flash", "deepseek-v4-flash*", "deepseek-v4-pro*"]
+
+[providers.deepseek.reasoning_overrides.reasoning]
+wire = "thinking_and_effort"
+off = "disabled"
+low = "low"
+medium = "high"
+high = "high"
+active_by_default = true
+replay = "text"
 
 [providers.minimax]
 name = "MiniMax"
@@ -1020,6 +1336,46 @@ pattern = "glm-4v*"
 [providers.zhipu.model_overrides.capabilities]
 input_modalities = ["text", "image"]
 
+# 思考规则。GLM-5.3 / 5.4 不接受 thinking.type = disabled。
+[[providers.zhipu.reasoning_overrides]]
+models = ["glm-5.3*", "glm-5.4*"]
+
+[providers.zhipu.reasoning_overrides.reasoning]
+wire = "thinking_and_effort"
+low = "low"
+medium = "high"
+high = "high"
+active_by_default = true
+
+[[providers.zhipu.reasoning_overrides]]
+models = ["glm-5.2*"]
+
+[providers.zhipu.reasoning_overrides.reasoning]
+wire = "thinking_and_effort"
+off = "disabled"
+low = "low"
+medium = "medium"
+high = "high"
+active_by_default = true
+
+[[providers.zhipu.reasoning_overrides]]
+models = ["glm-5", "glm-5-turbo*", "glm-5.1*", "glm-4.5*", "glm-4.6*", "glm-4.7*"]
+
+[providers.zhipu.reasoning_overrides.reasoning]
+wire = "thinking_toggle"
+off = "disabled"
+low = "enabled"
+medium = "enabled"
+high = "enabled"
+active_by_default = true
+
+# 视觉型号的开关行为未核实，不发送思考字段。
+[[providers.zhipu.reasoning_overrides]]
+models = ["glm-4.5v*", "glm-4.6v*"]
+
+[providers.zhipu.reasoning_overrides.reasoning]
+active_by_default = true
+
 [providers.dashscope]
 name = "Alibaba Cloud DashScope (Qwen)"
 type = "builtin"
@@ -1071,6 +1427,44 @@ pattern = "qwen-turbo*"
 [providers.dashscope.model_overrides.capabilities]
 context_window = 1000000
 max_input_tokens = 1000000
+
+# 思考规则：仅登记官方列出的混合思考型号（可开可关）；仅思考型号无法控制。
+[[providers.dashscope.reasoning_overrides]]
+models = [
+    "qwen4-max",
+    "qwen4-35b-a3b",
+    "qwen3.8-max",
+    "qwen3.8-max-0902",
+    "qwen3.8-flash",
+    "qwen3.8-27b",
+    "qwen3.7-max",
+    "qwen3.7-max-2026-05-20",
+    "qwen3.7-max-2026-06-08",
+    "qwen3.7-plus*",
+    "qwen3.7-flash*",
+    "qwen3.6-plus*",
+    "qwen3.6-flash*",
+    "qwen3.5-plus*",
+    "qwen3.5-flash*",
+]
+
+[providers.dashscope.reasoning_overrides.reasoning]
+wire = "enable_thinking"
+off = "false"
+low = "true"
+medium = "true"
+high = "true"
+active_by_default = true
+
+[[providers.dashscope.reasoning_overrides]]
+models = ["qwen-plus", "qwen-plus-latest", "qwen-flash", "qwen-flash-2025-07-28"]
+
+[providers.dashscope.reasoning_overrides.reasoning]
+wire = "enable_thinking"
+off = "false"
+low = "true"
+medium = "true"
+high = "true"
 
 [providers.moonshot]
 name = "Moonshot AI (Kimi)"
