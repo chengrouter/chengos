@@ -14,6 +14,36 @@ log()  { printf '[chengos] %s\n' "$*"; }
 fail() { printf '[chengos] ERROR: %s\n' "$*" >&2; exit 1; }
 require_cmd() { command -v "$1" >/dev/null 2>&1 || fail "Missing command: $1"; }
 
+ensure_node() {
+    command -v node >/dev/null 2>&1 && return 0
+    local local_sudo=""
+    if [[ "$(id -u)" -ne 0 ]]; then
+        local_sudo="sudo"
+    fi
+    if command -v apt-get >/dev/null 2>&1; then
+        log "Node.js not found. Automatically installing Node.js via apt-get..."
+        $local_sudo apt-get update
+        $local_sudo apt-get install -y nodejs npm
+    elif command -v dnf >/dev/null 2>&1; then
+        log "Node.js not found. Installing Node.js 20 via NodeSource (dnf)..."
+        curl -fsSL https://rpm.nodesource.com/setup_20.x | $local_sudo bash -
+        $local_sudo dnf install -y nodejs
+    elif command -v yum >/dev/null 2>&1; then
+        log "Node.js not found. Installing Node.js 16 via NodeSource (yum)..."
+        # Node 18+ requires glibc 2.28+ (not available on CentOS 7); use Node 16
+        # Disable all stale pgdg repos to avoid 410 Gone errors
+        $local_sudo yum-config-manager --disable 'pgdg1[0-4]' pgdg13 pgdg96 pgdg95 pgdg94 pgdg93 2>/dev/null || true
+        # Remove any existing nodesource repo to avoid stale cache
+        $local_sudo rm -f /etc/yum.repos.d/nodesource*.repo 2>/dev/null || true
+        $local_sudo yum clean all 2>/dev/null || true
+        curl -fsSL https://rpm.nodesource.com/setup_16.x | $local_sudo bash -
+        $local_sudo yum clean all 2>/dev/null || true
+        $local_sudo yum install -y --disablerepo='pgdg*' nodejs
+    else
+        fail "Node.js is not installed. Please install Node.js on your host first."
+    fi
+}
+
 mkdir -p "${ROOT_DIR}/logs" "${ROOT_DIR}/runtime" "${ROOT_DIR}/skills" "${ROOT_DIR}/ui" "${ROOT_DIR}/app"
 
 # ── Parse Arguments ──────────────────────────────────────────────────────────
@@ -22,6 +52,10 @@ DB_MODE_OVERRIDE=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
+        --install-node)
+            ensure_node
+            exit 0
+            ;;
         --with)
             WITH_MODULES="${2:-}"
             shift 2
@@ -724,34 +758,7 @@ fi
 
 # Verify Node.js is installed if running UI/App
 if has_module "ui" || has_module "app"; then
-    if ! command -v node >/dev/null 2>&1; then
-        local_sudo=""
-        if [[ "$(id -u)" -ne 0 ]]; then
-            local_sudo="sudo"
-        fi
-        if command -v apt-get >/dev/null 2>&1; then
-            log "Node.js not found. Automatically installing Node.js via apt-get..."
-            $local_sudo apt-get update
-            $local_sudo apt-get install -y nodejs npm
-        elif command -v dnf >/dev/null 2>&1; then
-            log "Node.js not found. Installing Node.js 20 via NodeSource (dnf)..."
-            curl -fsSL https://rpm.nodesource.com/setup_20.x | $local_sudo bash -
-            $local_sudo dnf install -y nodejs
-        elif command -v yum >/dev/null 2>&1; then
-            log "Node.js not found. Installing Node.js 16 via NodeSource (yum)..."
-            # Node 18+ requires glibc 2.28+ (not available on CentOS 7); use Node 16
-            # Disable all stale pgdg repos to avoid 410 Gone errors
-            $local_sudo yum-config-manager --disable 'pgdg1[0-4]' pgdg13 pgdg96 pgdg95 pgdg94 pgdg93 2>/dev/null || true
-            # Remove any existing nodesource repo to avoid stale cache
-            $local_sudo rm -f /etc/yum.repos.d/nodesource*.repo 2>/dev/null || true
-            $local_sudo yum clean all 2>/dev/null || true
-            curl -fsSL https://rpm.nodesource.com/setup_16.x | $local_sudo bash -
-            $local_sudo yum clean all 2>/dev/null || true
-            $local_sudo yum install -y --disablerepo='pgdg*' nodejs
-        else
-            fail "Node.js is not installed. Please install Node.js on your host first."
-        fi
-    fi
+    ensure_node
 fi
 
 # 2. Start cheng-ui static server

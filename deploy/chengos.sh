@@ -1387,6 +1387,9 @@ native_autostart() {
     [[ ",$modules," != *",app,"* || -f "${shared_dir}/bin/app-server.js" ]] || {
         echo "Missing bin/app-server.js" >&2; return 1;
     }
+    if [[ ",$modules," == *",ui,"* || ",$modules," == *",app,"* ]] && ! command -v node >/dev/null 2>&1; then
+        bash "${hybrid_dir}/start.sh" --install-node || return 1
+    fi
     user="$(id -un)"
     # Do not silently replace units belonging to another installation.
     for unit in chengos-infra cheng-api cheng-ui cheng-app; do
@@ -3025,7 +3028,11 @@ if [[ $# -gt 0 ]]; then
             else
                 # 3a. Check & install bubblewrap (required for code_shell / code_python nodes)
                 ensure_bubblewrap || echo "[!] bubblewrap unavailable — sandboxed code nodes will fail until it is installed"
-                # 3b. Setup .env and systemd user session (XDG_RUNTIME_DIR / DBUS)
+                # 3b. Check & install Node.js via hybrid/start.sh (required for ui / app servers)
+                if [[ "$enable_ui" == "true" || "$enable_app" == "true" ]] && ! command -v node >/dev/null 2>&1; then
+                    bash "$(resolve_hybrid_dir)/start.sh" --install-node || echo "[!] Node.js unavailable — UI/App services will fail until it is installed"
+                fi
+                # 3c. Setup .env and systemd user session (XDG_RUNTIME_DIR / DBUS)
                 setup_native_env "$DB_INSTALL_MODE" "$enable_redis" "$enable_qdrant" "$UI_PORT" "$APP_PORT" "$WORKSPACE_ROOT"
             fi
             write_install_metadata "$MODE"
