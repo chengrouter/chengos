@@ -1,0 +1,55 @@
+name: Sync Release to R2
+
+# Mirrors the latest release's downloads to Cloudflare R2, where the marketing
+# site serves them from.
+#
+# The schedule is what makes this reliable: assets are uploaded by hand after the
+# release is published, and GitHub fires no event for that. A run with nothing
+# new to copy finishes in seconds.
+#
+# Setup (Settings -> Secrets and variables -> Actions):
+#   Variable R2_PUBLIC_BASE_URL    e.g. https://dl.chengos.com/releases
+#                                  Also the on switch: unset, the job is skipped.
+#   Secret   R2_ACCOUNT_ID         Cloudflare account ID
+#   Secret   R2_ACCESS_KEY_ID      R2 API token, "Object Read & Write",
+#   Secret   R2_SECRET_ACCESS_KEY  scoped to the chengos-releases bucket only
+on:
+  release:
+    types: [published, edited]
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Show what would change without writing to R2
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-release-to-r2
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Mirror latest release
+    if: vars.R2_PUBLIC_BASE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - name: Sync to R2
+        env:
+          RELEASE_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          R2_BUCKET: chengos-releases
+          R2_PUBLIC_BASE_URL: ${{ vars.R2_PUBLIC_BASE_URL }}
+          R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+        run: ./scripts/sync-release-to-r2.sh

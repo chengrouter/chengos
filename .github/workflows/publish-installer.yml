@@ -1,0 +1,51 @@
+name: Publish Installer to R2
+
+# `curl -fsSL https://chengos.com/chengos.sh | bash` redirects to this file in
+# R2, so pushing a change to deploy/chengos.sh is all it takes to ship it: no
+# release, and no rebuild of the website.
+#
+# Uses the same variable and secrets as sync-release-to-r2.yml, and is likewise
+# skipped until R2_PUBLIC_BASE_URL is set.
+on:
+  push:
+    branches: [main]
+    paths:
+      - deploy/chengos.sh
+      - .github/workflows/publish-installer.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-installer
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish chengos.sh
+    if: vars.R2_PUBLIC_BASE_URL != '' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: deploy/chengos.sh
+          sparse-checkout-cone-mode: false
+      - name: Upload and verify
+        env:
+          R2_BUCKET: chengos-releases
+          R2_PUBLIC_BASE_URL: ${{ vars.R2_PUBLIC_BASE_URL }}
+          R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          # People pipe this straight into bash: never publish a broken one.
+          bash -n deploy/chengos.sh
+          aws --endpoint-url "$R2_ENDPOINT" s3 cp deploy/chengos.sh "s3://$R2_BUCKET/chengos.sh" \
+            --content-type 'text/x-shellscript; charset=utf-8' --cache-control no-cache --only-show-errors
+          curl -fsS --retry 5 --retry-all-errors "${R2_PUBLIC_BASE_URL%/releases}/chengos.sh" | cmp - deploy/chengos.sh
+          echo "Published ${R2_PUBLIC_BASE_URL%/releases}/chengos.sh"
