@@ -1,0 +1,10 @@
+[providers.cohere]
+name = "Cohere"
+type = "builtin"
+credential_schema = "api_key_only"
+supports_chat = false
+supports_embedding = true
+supports_reranker = true
+fetch_models_enabled = false
+default_embedding_models = ["embed-english-v3.0", "embed-multilingual-v3.0"]
+default_reranker_models = ["rerank-english-v3.0", "rerank-multilingual-v3.0"]

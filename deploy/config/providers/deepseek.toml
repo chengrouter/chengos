@@ -1,0 +1,79 @@
+[providers.deepseek]
+name = "DeepSeek"
+type = "openai_compatible"
+credential_schema = "api_key_with_endpoint"
+supports_chat = true
+supports_embedding = false
+supports_reranker = false
+fetch_models_enabled = true
+default_chat_models = ["deepseek-flash", "deepseek-v4-pro", "deepseek-chat", "deepseek-reasoner"]
+
+# max_output_tokens 接管原 LlmService::normalize_chat_request 中的
+# DeepSeek 8192 上限硬编码（Phase 3 迁移后由统一请求管线执行钳制）。
+[providers.deepseek.capabilities]
+native_tool_calling = true
+streaming_tool_calling = true
+system_message = "native"
+input_modalities = ["text"]
+max_output_tokens = 8192
+# deepseek-chat / deepseek-reasoner: 64K context（已于 2026-07-24 停用，保留旧值）。
+# 现役型号的上限见下方 model_overrides。
+context_window = 65536
+max_input_tokens = 65536
+
+[providers.deepseek.behavior]
+protocol_family = "open_ai_chat_completions"
+tool_call_recovery = "strict_json"
+
+# DeepSeek-V4.1-Flash (`deepseek-flash`) accepts OpenAI-compatible
+# `image_url` content parts. DeepSeek /chat/completions does not read inline
+# base64 `file_data` blocks, so documents stay on the text-extraction path.
+[[providers.deepseek.model_overrides]]
+pattern = "deepseek-flash"
+
+[providers.deepseek.model_overrides.capabilities]
+input_modalities = ["text", "image"]
+context_window = 1000000
+max_input_tokens = 1000000
+max_output_tokens = 384000
+
+# These retired aliases are temporarily routed by DeepSeek to V4.1 Flash.
+[[providers.deepseek.model_overrides]]
+pattern = "deepseek-v4-flash"
+
+[providers.deepseek.model_overrides.capabilities]
+input_modalities = ["text", "image"]
+context_window = 1000000
+max_input_tokens = 1000000
+max_output_tokens = 384000
+
+[[providers.deepseek.model_overrides]]
+pattern = "deepseek-v4-flash-vision-exp"
+
+[providers.deepseek.model_overrides.capabilities]
+input_modalities = ["text", "image"]
+context_window = 1000000
+max_input_tokens = 1000000
+max_output_tokens = 384000
+
+[[providers.deepseek.model_overrides]]
+pattern = "deepseek-v4-pro"
+
+[providers.deepseek.model_overrides.capabilities]
+context_window = 1000000
+max_input_tokens = 1000000
+max_output_tokens = 384000
+
+# 思考规则。默认即开启思考；带 tools 的请求必须回传历史 reasoning_content，
+# 否则返回 400（replay = text）。API 没有 medium 档，官方将其映射为 high。
+[[providers.deepseek.reasoning_overrides]]
+models = ["deepseek-flash", "deepseek-v4-flash*", "deepseek-v4-pro*"]
+
+[providers.deepseek.reasoning_overrides.reasoning]
+wire = "thinking_and_effort"
+off = "disabled"
+low = "low"
+medium = "high"
+high = "high"
+active_by_default = true
+replay = "text"

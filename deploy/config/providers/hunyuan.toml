@@ -1,0 +1,36 @@
+[providers.hunyuan]
+name = "Tencent Hunyuan"
+type = "openai_compatible"
+credential_schema = "api_key_with_endpoint"
+supports_chat = true
+supports_embedding = false
+supports_reranker = false
+fetch_models_enabled = true
+default_chat_models = ["hy4", "hy4.1-flash", "hy3", "hunyuan-2.0-thinking-20251109", "hunyuan-2.0-instruct-20251111"]
+
+[providers.hunyuan.capabilities]
+native_tool_calling = true
+streaming_tool_calling = true
+system_message = "native"
+input_modalities = ["text"]
+
+[providers.hunyuan.behavior]
+protocol_family = "open_ai_chat_completions"
+tool_call_recovery = "disabled"
+
+# Hy4 / Hy4.1-Flash 原生多模态（图/文件），1M 上下文。
+[[providers.hunyuan.model_overrides]]
+pattern = "hy4*"
+
+[providers.hunyuan.model_overrides.capabilities]
+input_modalities = ["text", "image"]
+context_window = 1000000
+max_input_tokens = 1000000
+
+# Hy3 系列：256K 上下文。
+[[providers.hunyuan.model_overrides]]
+pattern = "hy3*"
+
+[providers.hunyuan.model_overrides.capabilities]
+context_window = 262144
+max_input_tokens = 262144

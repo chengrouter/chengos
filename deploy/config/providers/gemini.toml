@@ -1,0 +1,122 @@
+[providers.gemini]
+name = "Google Gemini"
+type = "builtin"
+credential_schema = "api_key_with_endpoint"
+supports_chat = true
+supports_embedding = true
+supports_reranker = false
+fetch_models_enabled = true
+default_chat_models = ["gemini-4-carbon", "gemini-4-neon", "gemini-3.8-flash", "gemini-3.1-pro-preview", "gemini-2.5-pro", "gemini-2.5-flash"]
+default_embedding_models = ["text-embedding-004", "embedding-001"]
+default_image_models = ["imagen-3.0-generate-002", "gemini-2.5-flash-image"]
+
+# Gemini provider 实现支持非流式 tools（functionDeclarations），
+# 流式响应未聚合 tool 增量，因此带工具时强制非流式。
+[providers.gemini.capabilities]
+native_tool_calling = true
+streaming_tool_calling = false
+system_message = "native"
+# The native adapter sends base64 `data:...` inputs (image/audio/video/PDF/file)
+# as Gemini `inlineData`; remote HTTP URLs require a Gemini Files API upload first.
+input_modalities = ["text", "image", "audio", "video", "file"]
+# Gemini 1.5/2.0 long-context family: 1M+ tokens. Declare ~1M input so AgentLimits
+# derives a large history budget (learned backoff handles any real overflow).
+context_window = 1048576
+max_input_tokens = 1000000
+
+[providers.gemini.behavior]
+protocol_family = "gemini_generate_content"
+tool_call_recovery = "disabled"
+force_non_streaming_with_tools = true
+
+# 图像生成模型：Imagen 走 :predict，gemini-*-image 走 :generateContent
+# （responseModalities 含 IMAGE），均由 GeminiMediaProvider 适配。
+[[providers.gemini.model_overrides]]
+pattern = "imagen-*"
+
+[providers.gemini.model_overrides.capabilities]
+output_modalities = ["image"]
+
+[[providers.gemini.model_overrides]]
+pattern = "gemini-2.5-flash-image*"
+
+[providers.gemini.model_overrides.capabilities]
+output_modalities = ["image"]
+
+# 思考规则。Gemini 3 及以后在工具循环中必须回传 thoughtSignature（replay = signed）。
+[[providers.gemini.reasoning_overrides]]
+models = ["gemini-2.5-flash", "gemini-2.5-flash-lite*", "gemini-2.5-flash-preview*"]
+
+[providers.gemini.reasoning_overrides.reasoning]
+wire = "gemini_budget"
+off = "0"
+low = "1024"
+medium = "8192"
+high = "24576"
+active_by_default = true
+
+# 2.5 Pro 不能关闭思考，128 是允许的最小预算。
+[[providers.gemini.reasoning_overrides]]
+models = ["gemini-2.5-pro*"]
+
+[providers.gemini.reasoning_overrides.reasoning]
+wire = "gemini_budget"
+off = "128"
+low = "1024"
+medium = "8192"
+high = "24576"
+active_by_default = true
+
+[[providers.gemini.reasoning_overrides]]
+models = ["gemini-3-pro-preview*"]
+
+[providers.gemini.reasoning_overrides.reasoning]
+wire = "gemini_level"
+low = "low"
+high = "high"
+active_by_default = true
+replay = "signed"
+
+[[providers.gemini.reasoning_overrides]]
+models = [
+    "gemini-3.1-pro-preview*",
+    "gemini-3.8-flash*",
+    "gemini-4-carbon*",
+    "gemini-4-neon*",
+    "gemini-4-hydrogen*",
+]
+
+[providers.gemini.reasoning_overrides.reasoning]
+wire = "gemini_level"
+low = "low"
+medium = "medium"
+high = "high"
+active_by_default = true
+replay = "signed"
+
+[[providers.gemini.reasoning_overrides]]
+models = [
+    "gemini-3-flash-preview*",
+    "gemini-3.1-flash-lite",
+    "gemini-3.1-flash-lite-preview*",
+    "gemini-3.5-flash-lite*",
+    "gemini-3.6-flash*",
+    "gemini-helium*",
+]
+
+[providers.gemini.reasoning_overrides.reasoning]
+wire = "gemini_level"
+off = "minimal"
+low = "low"
+medium = "medium"
+high = "high"
+active_by_default = true
+replay = "signed"
+
+# 其它型号：不发送思考字段，但仍需回传签名。
+[[providers.gemini.reasoning_overrides]]
+models = ["gemini-3*", "gemini-4*"]
+
+[providers.gemini.reasoning_overrides.reasoning]
+active_by_default = true
+replay = "signed"

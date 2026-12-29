@@ -1,0 +1,88 @@
+[providers.ollama]
+name = "Ollama"
+type = "builtin"
+credential_schema = "endpoint_only"
+supports_chat = true
+supports_embedding = true
+supports_reranker = false
+fetch_models_enabled = true
+
+# Ollama provider 实现支持 format: "json"，未实现 tools。
+[providers.ollama.capabilities]
+json_mode = "json_object"
+system_message = "native"
+input_modalities = ["text"]
+
+[providers.ollama.behavior]
+protocol_family = "ollama_chat"
+tool_call_recovery = "disabled"
+
+# 自托管推理模型（未启用服务端 reasoning parser 时）把思考写进正文开头的
+# <think>…</think>；统一管线据此把它切到推理通道。R1 蒸馏 / QwQ 的聊天模板
+# 在提示词里已打开 <think>，输出只有 </think>，故用 lone_close。
+# 仅识别回合开头的块，正文中后出现的字面 <think> 不受影响；误判时按模型删掉即可。
+[[providers.ollama.model_overrides]]
+pattern = "deepseek-r1*"
+
+[providers.ollama.model_overrides.behavior]
+inline_reasoning = "think_tags_lone_close"
+
+[[providers.ollama.model_overrides]]
+pattern = "deepseek-ai/deepseek-r1*"
+
+[providers.ollama.model_overrides.behavior]
+inline_reasoning = "think_tags_lone_close"
+
+[[providers.ollama.model_overrides]]
+pattern = "qwq*"
+
+[providers.ollama.model_overrides.behavior]
+inline_reasoning = "think_tags_lone_close"
+
+[[providers.ollama.model_overrides]]
+pattern = "qwen/qwq*"
+
+[providers.ollama.model_overrides.behavior]
+inline_reasoning = "think_tags_lone_close"
+
+[[providers.ollama.model_overrides]]
+pattern = "qwen3*"
+
+[providers.ollama.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.ollama.model_overrides]]
+pattern = "qwen/qwen3*"
+
+[providers.ollama.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.ollama.model_overrides]]
+pattern = "glm-z1*"
+
+[providers.ollama.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.ollama.model_overrides]]
+pattern = "glm-4.5*"
+
+[providers.ollama.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.ollama.model_overrides]]
+pattern = "zai-org/glm-4.5*"
+
+[providers.ollama.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.ollama.model_overrides]]
+pattern = "minimax-m2*"
+
+[providers.ollama.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.ollama.model_overrides]]
+pattern = "minimaxai/minimax-m2*"
+
+[providers.ollama.model_overrides.behavior]
+inline_reasoning = "think_tags"

@@ -1,0 +1,91 @@
+[providers.vllm]
+name = "vLLM"
+type = "builtin"
+credential_schema = "endpoint_only"
+supports_chat = true
+supports_embedding = false
+supports_reranker = false
+fetch_models_enabled = true
+
+# 本地 OpenAI 兼容服务：实现支持原生 tools 并聚合流式 tool 增量，
+# 无图片内容块透传，故仅文本。加载的模型决定实际能力，因此与 LM Studio 一致
+# 启用 strict_json 恢复，兜底以 JSON 文本返回工具调用的模型。
+[providers.vllm.capabilities]
+native_tool_calling = true
+streaming_tool_calling = true
+system_message = "native"
+input_modalities = ["text"]
+
+[providers.vllm.behavior]
+protocol_family = "open_ai_chat_completions"
+tool_call_recovery = "strict_json"
+
+# 自托管推理模型（未启用服务端 reasoning parser 时）把思考写进正文开头的
+# <think>…</think>；统一管线据此把它切到推理通道。R1 蒸馏 / QwQ 的聊天模板
+# 在提示词里已打开 <think>，输出只有 </think>，故用 lone_close。
+# 仅识别回合开头的块，正文中后出现的字面 <think> 不受影响；误判时按模型删掉即可。
+[[providers.vllm.model_overrides]]
+pattern = "deepseek-r1*"
+
+[providers.vllm.model_overrides.behavior]
+inline_reasoning = "think_tags_lone_close"
+
+[[providers.vllm.model_overrides]]
+pattern = "deepseek-ai/deepseek-r1*"
+
+[providers.vllm.model_overrides.behavior]
+inline_reasoning = "think_tags_lone_close"
+
+[[providers.vllm.model_overrides]]
+pattern = "qwq*"
+
+[providers.vllm.model_overrides.behavior]
+inline_reasoning = "think_tags_lone_close"
+
+[[providers.vllm.model_overrides]]
+pattern = "qwen/qwq*"
+
+[providers.vllm.model_overrides.behavior]
+inline_reasoning = "think_tags_lone_close"
+
+[[providers.vllm.model_overrides]]
+pattern = "qwen3*"
+
+[providers.vllm.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.vllm.model_overrides]]
+pattern = "qwen/qwen3*"
+
+[providers.vllm.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.vllm.model_overrides]]
+pattern = "glm-z1*"
+
+[providers.vllm.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.vllm.model_overrides]]
+pattern = "glm-4.5*"
+
+[providers.vllm.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.vllm.model_overrides]]
+pattern = "zai-org/glm-4.5*"
+
+[providers.vllm.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.vllm.model_overrides]]
+pattern = "minimax-m2*"
+
+[providers.vllm.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.vllm.model_overrides]]
+pattern = "minimaxai/minimax-m2*"
+
+[providers.vllm.model_overrides.behavior]
+inline_reasoning = "think_tags"

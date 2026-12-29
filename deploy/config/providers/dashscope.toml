@@ -1,0 +1,125 @@
+[providers.dashscope]
+name = "Alibaba Cloud DashScope (Qwen)"
+type = "builtin"
+credential_schema = "api_key_with_endpoint"
+supports_chat = true
+supports_embedding = true
+supports_reranker = true
+fetch_models_enabled = false
+default_chat_models = ["qwen4-max", "qwen3.8-max", "qwen3.8-flash", "qwen3.7-max", "qwen3.7-plus", "qwen3-omni-flash", "qwen3-vl-plus", "qwen3-coder-plus"]
+default_embedding_models = ["text-embedding-v3"]
+default_reranker_models = ["gte-rerank"]
+
+# DashScope 的 OpenAI 兼容模式：Qwen 文本模型支持原生 function calling、
+# 流式 tool 增量与 response_format=json_object。声明显式 capabilities/behavior，
+# 避免回落到保守默认（CustomOpenAiCompatible）导致协议族与可观测性不准确。
+[providers.dashscope.capabilities]
+native_tool_calling = true
+streaming_tool_calling = true
+json_mode = "json_object"
+system_message = "native"
+input_modalities = ["text"]
+# qwen-plus class: ~131K context. qwen-max (32K) and qwen4 / qwen3.8 / qwen-turbo (1M) overridden below.
+context_window = 131072
+max_input_tokens = 129024
+
+[providers.dashscope.behavior]
+protocol_family = "open_ai_chat_completions"
+tool_call_recovery = "disabled"
+
+# Qwen4 / Qwen3.8 系列支持 1M 上下文与图/视频多模态输入；文档走文本提取回退。
+[[providers.dashscope.model_overrides]]
+pattern = "qwen4*"
+
+[providers.dashscope.model_overrides.capabilities]
+input_modalities = ["text", "image", "video"]
+context_window = 1000000
+max_input_tokens = 1000000
+
+[[providers.dashscope.model_overrides]]
+pattern = "qwen3.8*"
+
+[providers.dashscope.model_overrides.capabilities]
+input_modalities = ["text", "image", "video"]
+context_window = 1000000
+max_input_tokens = 1000000
+
+# Qwen-Omni 系列支持文本/图片/音频/视频多模态输入。
+[[providers.dashscope.model_overrides]]
+pattern = "qwen3-omni*"
+
+[providers.dashscope.model_overrides.capabilities]
+input_modalities = ["text", "image", "audio", "video"]
+
+[[providers.dashscope.model_overrides]]
+pattern = "qwen-omni*"
+
+[providers.dashscope.model_overrides.capabilities]
+input_modalities = ["text", "image", "audio", "video"]
+
+# Qwen-VL / Qwen3-VL 系列支持图片与视频输入。
+[[providers.dashscope.model_overrides]]
+pattern = "qwen3-vl*"
+
+[providers.dashscope.model_overrides.capabilities]
+input_modalities = ["text", "image", "video"]
+
+[[providers.dashscope.model_overrides]]
+pattern = "qwen-vl*"
+
+[providers.dashscope.model_overrides.capabilities]
+input_modalities = ["text", "image", "video"]
+
+# qwen-max is a 32K-context model.
+[[providers.dashscope.model_overrides]]
+pattern = "qwen-max*"
+
+[providers.dashscope.model_overrides.capabilities]
+context_window = 32768
+max_input_tokens = 30720
+
+# qwen-turbo is a 1M-context model.
+[[providers.dashscope.model_overrides]]
+pattern = "qwen-turbo*"
+
+[providers.dashscope.model_overrides.capabilities]
+context_window = 1000000
+max_input_tokens = 1000000
+
+# 思考规则：仅登记官方列出的混合思考型号（可开可关）；仅思考型号无法控制。
+[[providers.dashscope.reasoning_overrides]]
+models = [
+    "qwen4-max",
+    "qwen4-35b-a3b",
+    "qwen3.8-max",
+    "qwen3.8-max-0902",
+    "qwen3.8-flash",
+    "qwen3.8-27b",
+    "qwen3.7-max",
+    "qwen3.7-max-2026-05-20",
+    "qwen3.7-max-2026-06-08",
+    "qwen3.7-plus*",
+    "qwen3.7-flash*",
+    "qwen3.6-plus*",
+    "qwen3.6-flash*",
+    "qwen3.5-plus*",
+    "qwen3.5-flash*",
+]
+
+[providers.dashscope.reasoning_overrides.reasoning]
+wire = "enable_thinking"
+off = "false"
+low = "true"
+medium = "true"
+high = "true"
+active_by_default = true
+
+[[providers.dashscope.reasoning_overrides]]
+models = ["qwen-plus", "qwen-plus-latest", "qwen-flash", "qwen-flash-2025-07-28"]
+
+[providers.dashscope.reasoning_overrides.reasoning]
+wire = "enable_thinking"
+off = "false"
+low = "true"
+medium = "true"
+high = "true"

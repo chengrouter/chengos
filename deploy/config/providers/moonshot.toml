@@ -1,0 +1,21 @@
+[providers.moonshot]
+name = "Moonshot AI (Kimi)"
+type = "openai_compatible"
+credential_schema = "api_key_with_endpoint"
+supports_chat = true
+supports_embedding = false
+supports_reranker = false
+fetch_models_enabled = true
+default_chat_models = ["kimi-k3.1-pro", "kimi-k3.1-pro-highspeed", "kimi-k3"]
+
+[providers.moonshot.capabilities]
+native_tool_calling = true
+streaming_tool_calling = true
+system_message = "native"
+input_modalities = ["text", "image", "video"]
+context_window = 1048576
+max_input_tokens = 1000000
+
+[providers.moonshot.behavior]
+protocol_family = "open_ai_chat_completions"
+tool_call_recovery = "disabled"

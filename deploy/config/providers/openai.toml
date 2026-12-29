@@ -1,0 +1,179 @@
+[providers.openai]
+name = "OpenAI"
+type = "builtin"
+credential_schema = "api_key_with_endpoint"
+supports_chat = true
+supports_embedding = true
+supports_reranker = false
+fetch_models_enabled = true
+default_chat_models = ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna", "gpt-5.6", "gpt-4o", "gpt-4o-mini"]
+default_embedding_models = ["text-embedding-3-small", "text-embedding-3-large", "text-embedding-ada-002"]
+# 媒体模型同样不在 /v1/models 的可用目录语义里，显式登记见 minimax 段的说明。
+default_image_models = ["gpt-image-2.6-sunburst", "gpt-image-2.6-flare", "gpt-image-1", "dall-e-3", "dall-e-2"]
+default_audio_models = ["tts-1", "tts-1-hd"]
+
+[providers.openai.capabilities]
+native_tool_calling = true
+streaming_tool_calling = true
+parallel_tool_calling = true
+json_mode = "json_object"
+system_message = "native"
+input_modalities = ["text", "image", "audio", "video", "file"]
+# gpt-4o / gpt-4-turbo class: 128K context. GPT-6 (1M) and older 16K models overridden below.
+context_window = 128000
+max_input_tokens = 128000
+
+[providers.openai.behavior]
+protocol_family = "open_ai_chat_completions"
+tool_call_recovery = "disabled"
+
+# GPT-6 family: ~1.05M context window.
+[[providers.openai.model_overrides]]
+pattern = "gpt-6*"
+
+[providers.openai.model_overrides.capabilities]
+context_window = 1048576
+max_input_tokens = 1000000
+
+# gpt-3.5-turbo is a 16K-context text-only model, not 128K multimodal.
+[[providers.openai.model_overrides]]
+pattern = "gpt-3.5-turbo*"
+
+[providers.openai.model_overrides.capabilities]
+input_modalities = ["text"]
+context_window = 16385
+max_input_tokens = 16385
+
+# 媒体生成模型：仅声明输出模态（供 generate_media 路由/校验），
+# 聊天类能力沿用 provider 默认但对这些模型无实际意义。
+[[providers.openai.model_overrides]]
+pattern = "gpt-image-*"
+
+[providers.openai.model_overrides.capabilities]
+output_modalities = ["image"]
+
+[[providers.openai.model_overrides]]
+pattern = "dall-e-*"
+
+[providers.openai.model_overrides.capabilities]
+output_modalities = ["image"]
+
+[[providers.openai.model_overrides]]
+pattern = "tts-*"
+
+[providers.openai.model_overrides.capabilities]
+output_modalities = ["audio"]
+
+# Chat Completions 接口不支持这两个型号的 function calling（需要 Responses API）。
+[[providers.openai.model_overrides]]
+pattern = "gpt-6-astra*"
+
+[providers.openai.model_overrides.capabilities]
+native_tool_calling = false
+streaming_tool_calling = false
+parallel_tool_calling = false
+
+[[providers.openai.model_overrides]]
+pattern = "gpt-6.1-sol*"
+
+[providers.openai.model_overrides.capabilities]
+native_tool_calling = false
+streaming_tool_calling = false
+parallel_tool_calling = false
+
+# 思考（reasoning）规则：请求字段、各档位取值、以及相关参数限制。
+# 只登记已核对官方文档的型号；末尾的通配兜底不发送思考字段，只处理
+# 所有推理模型共有的参数差异（max_completion_tokens、采样参数）。
+[[providers.openai.reasoning_overrides]]
+models = ["o1", "o1-2024-12-17", "o3", "o3-2*", "o3-mini*", "o4-mini*"]
+
+[providers.openai.reasoning_overrides.reasoning]
+wire = "openai_effort"
+low = "low"
+medium = "medium"
+high = "high"
+active_by_default = true
+omit_sampling = "always"
+max_completion_tokens = true
+
+[[providers.openai.reasoning_overrides]]
+models = ["gpt-5", "gpt-5-2*", "gpt-5-mini*", "gpt-5-nano*"]
+
+[providers.openai.reasoning_overrides.reasoning]
+wire = "openai_effort"
+off = "minimal"
+low = "low"
+medium = "medium"
+high = "high"
+active_by_default = true
+omit_sampling = "always"
+max_completion_tokens = true
+
+# 默认不思考，此时仍接受 temperature / top_p。
+[[providers.openai.reasoning_overrides]]
+models = ["gpt-5.1", "gpt-5.1-2*", "gpt-5.2", "gpt-5.2-2*", "gpt-5.4", "gpt-5.4-2*"]
+
+[providers.openai.reasoning_overrides.reasoning]
+wire = "openai_effort"
+off = "none"
+low = "low"
+medium = "medium"
+high = "high"
+omit_sampling = "when_thinking"
+max_completion_tokens = true
+
+[[providers.openai.reasoning_overrides]]
+models = ["gpt-5.5", "gpt-5.5-2*", "gpt-5.6", "gpt-5.6-2*"]
+
+[providers.openai.reasoning_overrides.reasoning]
+wire = "openai_effort"
+off = "none"
+low = "low"
+medium = "medium"
+high = "high"
+active_by_default = true
+omit_sampling = "always"
+max_completion_tokens = true
+
+# Chat Completions 仅在 reasoning_effort = none 时允许 function calling。
+[[providers.openai.reasoning_overrides]]
+models = ["gpt-6-sol", "gpt-6-sol-2*", "gpt-6-luna", "gpt-6-luna-2*"]
+
+[providers.openai.reasoning_overrides.reasoning]
+wire = "openai_effort"
+off = "none"
+low = "low"
+medium = "medium"
+high = "high"
+active_by_default = true
+omit_sampling = "always"
+max_completion_tokens = true
+tools_require_off = true
+
+# 无法关闭思考。
+[[providers.openai.reasoning_overrides]]
+models = ["gpt-6-astra*", "gpt-6.1-sol*", "gpt-6.2-astra*", "gpt-6.2-sol*", "gpt-6.3-astra*"]
+
+[providers.openai.reasoning_overrides.reasoning]
+wire = "openai_effort"
+low = "low"
+medium = "medium"
+high = "high"
+active_by_default = true
+omit_sampling = "always"
+max_completion_tokens = true
+
+[[providers.openai.reasoning_overrides]]
+models = ["o1*", "o3*", "o4*", "gpt-5*", "gpt-6*"]
+
+[providers.openai.reasoning_overrides.reasoning]
+active_by_default = true
+omit_sampling = "always"
+max_completion_tokens = true
+
+# 非推理的对话型号，沿用普通参数。
+[[providers.openai.reasoning_overrides]]
+models = ["gpt-5-chat*"]
+
+[providers.openai.reasoning_overrides.reasoning]
+wire = "none"

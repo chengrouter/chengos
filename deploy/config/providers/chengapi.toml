@@ -1,0 +1,15 @@
+# ChengAPI 网关：一个地址、一个密钥，背后是多家厂商的模型。
+# 模型列表与能力（工具、视觉、上下文窗口等）由网关的 /v1/models 提供，运行时学习；
+# 网关未说明的能力保持关闭。如需强制指定，可在此添加 model_overrides（优先级更高）。
+[providers.chengapi]
+name = "ChengAPI"
+type = "builtin"
+credential_schema = "api_key_with_endpoint"
+supports_chat = true
+supports_embedding = true
+supports_reranker = false
+fetch_models_enabled = true
+
+[providers.chengapi.behavior]
+protocol_family = "open_ai_chat_completions"
+tool_call_recovery = "disabled"

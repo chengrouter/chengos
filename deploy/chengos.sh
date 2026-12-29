@@ -2044,7 +2044,7 @@ rebuild_native_from_git_checkout() {
     if [[ -d "${git_root}/chengflow/config" ]]; then
         echo "Syncing config from source..."
         mkdir -p "${shared_dir}/config"
-        cp -an "${git_root}/chengflow/config/." "${shared_dir}/config/"
+        cp -a "${git_root}/chengflow/config/." "${shared_dir}/config/"
     fi
     # Skill templates are package-owned; the skills/ root holds workspace
     # instances (runtime data) and is never overwritten from source.
@@ -2936,7 +2936,7 @@ if [[ $# -gt 0 ]]; then
                 if [[ -d "${ROOT_DIR}/chengflow/config" ]]; then
                     echo "Syncing config from source..."
                     mkdir -p "${shared_dir}/config"
-                    cp -an "${ROOT_DIR}/chengflow/config/." "${shared_dir}/config/"
+                    cp -a "${ROOT_DIR}/chengflow/config/." "${shared_dir}/config/"
                 fi
                 if [[ -d "${ROOT_DIR}/chengflow/skill-templates" ]]; then
                     echo "Syncing skill-templates from source..."

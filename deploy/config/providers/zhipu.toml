@@ -1,0 +1,116 @@
+[providers.zhipu]
+name = "智谱 (ZhipuAI)"
+type = "builtin"
+credential_schema = "api_key_with_endpoint"
+supports_chat = true
+supports_embedding = false
+supports_reranker = false
+fetch_models_enabled = true
+default_chat_models = ["glm-5.4", "glm-5.3", "glm-5.3-flash", "glm-5v-turbo", "glm-5.2", "glm-5"]
+
+[providers.zhipu.capabilities]
+native_tool_calling = true
+streaming_tool_calling = true
+system_message = "native"
+input_modalities = ["text"]
+
+[providers.zhipu.behavior]
+protocol_family = "open_ai_chat_completions"
+tool_call_recovery = "registered_tool_text_and_strict_json"
+
+# GLM-5 current generation advertises a 1MB-class context. Declare it here so
+# AgentLimits can derive a large history budget instead of treating GLM as an
+# unknown-window provider and falling back to the conservative 32K-token default.
+[[providers.zhipu.model_overrides]]
+pattern = "glm-5*"
+
+[providers.zhipu.model_overrides.capabilities]
+context_window = 1048576
+max_input_tokens = 1000000
+
+# GLM-5.4 / GLM-5.3-Flash 支持多模态输入（图/视频）与 1M 上下文；文档走文本提取回退。
+[[providers.zhipu.model_overrides]]
+pattern = "glm-5.4*"
+
+[providers.zhipu.model_overrides.capabilities]
+input_modalities = ["text", "image", "video"]
+context_window = 1048576
+max_input_tokens = 1000000
+
+[[providers.zhipu.model_overrides]]
+pattern = "glm-5.3-flash*"
+
+[providers.zhipu.model_overrides.capabilities]
+input_modalities = ["text", "image", "video"]
+context_window = 1048576
+max_input_tokens = 1000000
+
+# GLM-5V 是多模态模型（图/视频）。必须写在 glm-5* 之后：
+# 更具体的 pattern 覆盖同名字段，否则会继承智谱默认的纯 text，
+# 聊天附件里的图片会在 LLM 调用前被剥掉。
+[[providers.zhipu.model_overrides]]
+pattern = "glm-5v*"
+
+[providers.zhipu.model_overrides.capabilities]
+input_modalities = ["text", "image", "video"]
+context_window = 200000
+max_input_tokens = 200000
+
+# GLM-4.5V / 4.6V / 4V 系列支持图片与视频输入。
+[[providers.zhipu.model_overrides]]
+pattern = "glm-4.5v*"
+
+[providers.zhipu.model_overrides.capabilities]
+input_modalities = ["text", "image", "video"]
+
+[[providers.zhipu.model_overrides]]
+pattern = "glm-4.6v*"
+
+[providers.zhipu.model_overrides.capabilities]
+input_modalities = ["text", "image", "video"]
+
+[[providers.zhipu.model_overrides]]
+pattern = "glm-4v*"
+
+[providers.zhipu.model_overrides.capabilities]
+input_modalities = ["text", "image", "video"]
+
+# 思考规则。GLM-5.3 / 5.4 不接受 thinking.type = disabled。
+[[providers.zhipu.reasoning_overrides]]
+models = ["glm-5.3*", "glm-5.4*"]
+
+[providers.zhipu.reasoning_overrides.reasoning]
+wire = "thinking_and_effort"
+low = "low"
+medium = "high"
+high = "high"
+active_by_default = true
+
+[[providers.zhipu.reasoning_overrides]]
+models = ["glm-5.2*"]
+
+[providers.zhipu.reasoning_overrides.reasoning]
+wire = "thinking_and_effort"
+off = "disabled"
+low = "low"
+medium = "medium"
+high = "high"
+active_by_default = true
+
+[[providers.zhipu.reasoning_overrides]]
+models = ["glm-5", "glm-5-turbo*", "glm-5.1*", "glm-4.5*", "glm-4.6*", "glm-4.7*"]
+
+[providers.zhipu.reasoning_overrides.reasoning]
+wire = "thinking_toggle"
+off = "disabled"
+low = "enabled"
+medium = "enabled"
+high = "enabled"
+active_by_default = true
+
+# 视觉型号的开关行为未核实，不发送思考字段。
+[[providers.zhipu.reasoning_overrides]]
+models = ["glm-4.5v*", "glm-4.6v*"]
+
+[providers.zhipu.reasoning_overrides.reasoning]
+active_by_default = true

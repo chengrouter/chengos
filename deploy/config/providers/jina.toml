@@ -1,0 +1,12 @@
+[providers.jina]
+name = "Jina AI"
+type = "builtin"
+credential_schema = "api_key_only"
+supports_chat = false
+supports_embedding = true
+supports_reranker = true
+fetch_models_enabled = false
+default_embedding_models = ["jina-embeddings-v3"]
+default_reranker_models = ["jina-reranker-v2-base-multilingual"]
+
+# ==================== 通用 OpenAI 兼容提供商 ====================

@@ -1,0 +1,54 @@
+[providers.qianfan]
+name = "Baidu Qianfan (ERNIE)"
+type = "openai_compatible"
+credential_schema = "api_key_with_endpoint"
+supports_chat = true
+supports_embedding = false
+supports_reranker = false
+fetch_models_enabled = true
+default_chat_models = ["ernie-5.5-flash-preview", "ernie-5.1", "ernie-light-dt-1.0", "ernie-5.0"]
+
+[providers.qianfan.capabilities]
+native_tool_calling = true
+streaming_tool_calling = true
+system_message = "native"
+input_modalities = ["text", "image"]
+context_window = 131072
+max_input_tokens = 128000
+
+[providers.qianfan.behavior]
+protocol_family = "open_ai_chat_completions"
+tool_call_recovery = "disabled"
+
+# ERNIE 5.5 Flash / Light DT：1M 上下文，纯文本端点。
+[[providers.qianfan.model_overrides]]
+pattern = "ernie-5.5*"
+
+[providers.qianfan.model_overrides.capabilities]
+input_modalities = ["text"]
+context_window = 1000000
+max_input_tokens = 1000000
+
+[[providers.qianfan.model_overrides]]
+pattern = "ernie-light-dt*"
+
+[providers.qianfan.model_overrides.capabilities]
+input_modalities = ["text"]
+context_window = 1000000
+max_input_tokens = 1000000
+
+# ERNIE 5.1：128K 上下文，纯文本端点。
+[[providers.qianfan.model_overrides]]
+pattern = "ernie-5.1*"
+
+[providers.qianfan.model_overrides.capabilities]
+input_modalities = ["text"]
+
+# ERNIE 5.0：统一全模态基础模型（文本/图片/音频/视频）。
+[[providers.qianfan.model_overrides]]
+pattern = "ernie-5.0*"
+
+[providers.qianfan.model_overrides.capabilities]
+input_modalities = ["text", "image", "audio", "video"]
+
+# ==================== Reranker 专用提供商 ====================

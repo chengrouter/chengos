@@ -1,0 +1,15 @@
+# custom 不通过 endpoint URL 猜测厂商：默认保守（仅文本对话），
+# tools / JSON / 多模态需通过凭证或节点上的显式 compatibility_profile
+# （conservative | openai | deepseek | minimax | zhipu）开启。
+[providers.custom]
+name = "Custom (OpenAI Compatible)"
+type = "openai_compatible"
+credential_schema = "custom_llm"
+supports_chat = true
+supports_embedding = true
+supports_reranker = false
+fetch_models_enabled = true
+
+[providers.custom.behavior]
+protocol_family = "custom_open_ai_compatible"
+tool_call_recovery = "disabled"

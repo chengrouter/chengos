@@ -1,0 +1,118 @@
+[providers.minimax]
+name = "MiniMax"
+type = "builtin"
+credential_schema = "api_key_with_endpoint"
+supports_chat = true
+supports_embedding = false
+supports_reranker = false
+fetch_models_enabled = true
+default_chat_models = ["MiniMax-M4", "MiniMax-M4-Highspeed", "MiniMax-M3.1-Flash", "MiniMax-M3", "DeepSeek-Flash"]
+# 媒体生成模型不在 /v1/models 目录里（它们挂在 image_generation /
+# video_generation 独立接口下），远程发现永远拿不到，必须在此显式登记，
+# 否则模型选择器里根本不会出现这些名字。
+default_image_models = ["MiniMax-H3-Image", "MiniMax-H3-Image-Highspeed", "image-01", "image-01-live"]
+default_video_models = ["MiniMax-H3", "MiniMax-H3-Highspeed", "MiniMax-H3-Lite", "MiniMax-H3-Max", "MiniMax-Hailuo-2.3", "MiniMax-Hailuo-2.3-Fast", "MiniMax-Hailuo-02", "T2V-01", "T2V-01-Director", "I2V-01", "I2V-01-live", "I2V-01-Director", "S2V-01", "video-01", "video-01-live2d"]
+
+# MiniMax: system 角色由统一管线合并进 user；temperature 仅接受 (0, 1]；
+# 工具调用偶发以 XML/文本形式返回，由响应管线按白名单恢复。
+[providers.minimax.capabilities]
+native_tool_calling = true
+streaming_tool_calling = true
+parallel_tool_calling = false
+json_mode = "unsupported"
+system_message = "merge_into_user"
+# 未登记的新模型默认声明多模态输入（图/视频）：由供应商决定是否真的支持，
+# 不支持时请求会失败并提示用户换模型。MiniMax 的 /v1/chat/completions 不识别
+# OpenAI 内联 base64 `type: "file"` / `input_audio` 块，因此文档与音频交由上层
+# 文本提取/STT 转录回退管线处理。M2 系列为纯文本，见下方 model_overrides。
+input_modalities = ["text", "image", "video"]
+# MiniMax M4 / M3 family: 1M context window.
+context_window = 1000000
+max_input_tokens = 1000000
+
+[providers.minimax.capabilities.sampling]
+temperature_min = 0.01
+temperature_max = 1.0
+temperature_zero_allowed = false
+
+[providers.minimax.behavior]
+protocol_family = "open_ai_chat_completions"
+tool_call_recovery = "minimax_xml_and_strict_json"
+force_non_streaming_with_tools = false
+tolerate_stream_tail_after_output = true
+# 适配器请求 reasoning_split=true，思考走 reasoning_content；若端点忽略该参数
+# 仍把 <think>…</think> 写进正文开头，则由统一管线把它切到推理通道。
+inline_reasoning = "think_tags"
+
+# MiniMax M2 系列（已于 2026-11 退役）只接受纯文本 content，保留为纯文本。
+[[providers.minimax.model_overrides]]
+pattern = "MiniMax-M2*"
+
+[providers.minimax.model_overrides.capabilities]
+input_modalities = ["text"]
+context_window = 245760
+max_input_tokens = 245760
+
+# M4 / M3 / M3.1-Flash 原生多模态，接受 OpenAI 风格 image_url / video_url 内容块。
+[[providers.minimax.model_overrides]]
+pattern = "MiniMax-M4*"
+
+[providers.minimax.model_overrides.capabilities]
+input_modalities = ["text", "image", "video"]
+
+[[providers.minimax.model_overrides]]
+pattern = "MiniMax-M3*"
+
+[providers.minimax.model_overrides.capabilities]
+input_modalities = ["text", "image", "video"]
+
+# DeepSeek-Flash（MiniMax 托管的第三方模型）：支持文本与图片。
+[[providers.minimax.model_overrides]]
+pattern = "DeepSeek-Flash"
+
+[providers.minimax.model_overrides.capabilities]
+input_modalities = ["text", "image"]
+
+# 视频生成模型：异步 submit/poll/retrieve 流程，由 MiniMaxMediaProvider 适配。
+[[providers.minimax.model_overrides]]
+pattern = "video-01*"
+
+[providers.minimax.model_overrides.capabilities]
+output_modalities = ["video"]
+
+[[providers.minimax.model_overrides]]
+pattern = "MiniMax-Hailuo-*"
+
+[providers.minimax.model_overrides.capabilities]
+output_modalities = ["video"]
+
+# 图片生成模型：同步 image_generation 接口（单次调用返回 URL 或 base64），
+# 同样由 MiniMaxMediaProvider 适配。模型名不是写死的白名单——这里只是能力
+# 声明，供模型目录/UI 展示；运行时的唯一闸门是 provider 的 supported_modalities。
+[[providers.minimax.model_overrides]]
+pattern = "image-01*"
+
+[providers.minimax.model_overrides.capabilities]
+output_modalities = ["image"]
+
+[[providers.minimax.model_overrides]]
+pattern = "MiniMax-Image-*"
+
+[providers.minimax.model_overrides.capabilities]
+output_modalities = ["image"]
+
+# H3-Image 是同步图片生成模型（独立于 H3 视频）；最具体的模式优先，覆盖 MiniMax-H3*。
+[[providers.minimax.model_overrides]]
+pattern = "MiniMax-H3-Image*"
+
+[providers.minimax.model_overrides.capabilities]
+output_modalities = ["image"]
+
+# H3：V2 异步 submit/poll 协议（POST {root}/v2/video_generation，见
+# minimax.rs 的 uses_h3_v2），与 video-01 的 V1 流程不是同一条链路，但对外
+# 都只产出视频。
+[[providers.minimax.model_overrides]]
+pattern = "MiniMax-H3*"
+
+[providers.minimax.model_overrides.capabilities]
+output_modalities = ["video"]

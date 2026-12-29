@@ -1,0 +1,92 @@
+[providers.lm-studio]
+name = "LM Studio"
+type = "builtin"
+credential_schema = "endpoint_only"
+supports_chat = true
+supports_embedding = true
+supports_reranker = false
+fetch_models_enabled = true
+
+# 本地服务：加载的模型决定实际能力；实现层会透传图片内容块（视觉模型）。
+# tools 声明为乐观默认（多数指令模型支持），但实际能力取决于所加载模型，
+# 故启用 strict_json 恢复：若模型未走原生 function calling 而以 JSON 文本
+# 返回工具调用，响应管线会将其归一化为统一 ToolCall，而非作为普通文本泄漏。
+[providers.lm-studio.capabilities]
+native_tool_calling = true
+streaming_tool_calling = true
+system_message = "native"
+input_modalities = ["text", "image", "audio", "video", "file"]
+
+[providers.lm-studio.behavior]
+protocol_family = "open_ai_chat_completions"
+tool_call_recovery = "strict_json"
+
+# 自托管推理模型（未启用服务端 reasoning parser 时）把思考写进正文开头的
+# <think>…</think>；统一管线据此把它切到推理通道。R1 蒸馏 / QwQ 的聊天模板
+# 在提示词里已打开 <think>，输出只有 </think>，故用 lone_close。
+# 仅识别回合开头的块，正文中后出现的字面 <think> 不受影响；误判时按模型删掉即可。
+[[providers.lm-studio.model_overrides]]
+pattern = "deepseek-r1*"
+
+[providers.lm-studio.model_overrides.behavior]
+inline_reasoning = "think_tags_lone_close"
+
+[[providers.lm-studio.model_overrides]]
+pattern = "deepseek-ai/deepseek-r1*"
+
+[providers.lm-studio.model_overrides.behavior]
+inline_reasoning = "think_tags_lone_close"
+
+[[providers.lm-studio.model_overrides]]
+pattern = "qwq*"
+
+[providers.lm-studio.model_overrides.behavior]
+inline_reasoning = "think_tags_lone_close"
+
+[[providers.lm-studio.model_overrides]]
+pattern = "qwen/qwq*"
+
+[providers.lm-studio.model_overrides.behavior]
+inline_reasoning = "think_tags_lone_close"
+
+[[providers.lm-studio.model_overrides]]
+pattern = "qwen3*"
+
+[providers.lm-studio.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.lm-studio.model_overrides]]
+pattern = "qwen/qwen3*"
+
+[providers.lm-studio.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.lm-studio.model_overrides]]
+pattern = "glm-z1*"
+
+[providers.lm-studio.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.lm-studio.model_overrides]]
+pattern = "glm-4.5*"
+
+[providers.lm-studio.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.lm-studio.model_overrides]]
+pattern = "zai-org/glm-4.5*"
+
+[providers.lm-studio.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.lm-studio.model_overrides]]
+pattern = "minimax-m2*"
+
+[providers.lm-studio.model_overrides.behavior]
+inline_reasoning = "think_tags"
+
+[[providers.lm-studio.model_overrides]]
+pattern = "minimaxai/minimax-m2*"
+
+[providers.lm-studio.model_overrides.behavior]
+inline_reasoning = "think_tags"

@@ -1,0 +1,140 @@
+[providers.anthropic]
+name = "Anthropic (Claude)"
+type = "builtin"
+credential_schema = "api_key_only"
+supports_chat = true
+supports_embedding = false
+supports_reranker = false
+fetch_models_enabled = true
+default_chat_models = ["claude-opus-5-6", "claude-sonnet-5-6", "claude-fable-5-2", "claude-haiku-5-5", "claude-opus-4-6", "claude-sonnet-4-6"]
+
+# 当前 Anthropic provider 实现未编码 tools / JSON mode，因此不声明。
+# Messages API 原生支持 text / image / document(PDF 等文件)，不支持原生音视频。
+[providers.anthropic.capabilities]
+system_message = "native"
+input_modalities = ["text", "image", "file"]
+# Claude 3.x / 4.x family: 200K context. Claude 5.x (1M) overridden below.
+context_window = 200000
+max_input_tokens = 200000
+
+# API 拒绝同时出现 temperature 与 top_p（Claude 4.5 起），且 temperature 上限为 1。
+[providers.anthropic.capabilities.sampling]
+temperature_max = 1.0
+temperature_top_p_exclusive = true
+
+[providers.anthropic.behavior]
+protocol_family = "anthropic_messages"
+tool_call_recovery = "disabled"
+
+# Claude 5 系列：1M 上下文窗口。
+[[providers.anthropic.model_overrides]]
+pattern = "claude-opus-5*"
+
+[providers.anthropic.model_overrides.capabilities]
+context_window = 1000000
+max_input_tokens = 1000000
+
+[[providers.anthropic.model_overrides]]
+pattern = "claude-sonnet-5*"
+
+[providers.anthropic.model_overrides.capabilities]
+context_window = 1000000
+max_input_tokens = 1000000
+
+[[providers.anthropic.model_overrides]]
+pattern = "claude-fable-5*"
+
+[providers.anthropic.model_overrides.capabilities]
+context_window = 1000000
+max_input_tokens = 1000000
+
+[[providers.anthropic.model_overrides]]
+pattern = "claude-haiku-5*"
+
+[providers.anthropic.model_overrides.capabilities]
+context_window = 1000000
+max_input_tokens = 1000000
+
+# Claude 3 系列允许两者同时出现。
+[[providers.anthropic.model_overrides]]
+pattern = "claude-3*"
+
+[providers.anthropic.model_overrides.capabilities.sampling]
+temperature_top_p_exclusive = false
+
+# 思考规则。4.7 及以后的型号任何情况下都不接受自定义采样参数。
+# 未登记的型号不发送思考字段。
+# 无法关闭思考：
+[[providers.anthropic.reasoning_overrides]]
+models = [
+    "claude-opus-5-5*",
+    "claude-opus-5-6*",
+    "claude-sonnet-5-5*",
+    "claude-sonnet-5-6*",
+    "claude-fable-5*",
+    "claude-mythos-5*",
+]
+
+[providers.anthropic.reasoning_overrides.reasoning]
+wire = "anthropic_adaptive"
+low = "low"
+medium = "medium"
+high = "high"
+active_by_default = true
+omit_sampling = "always"
+replay = "signed"
+
+[[providers.anthropic.reasoning_overrides]]
+models = [
+    "claude-opus-5",
+    "claude-opus-5-202*",
+    "claude-sonnet-5",
+    "claude-sonnet-5-202*",
+    "claude-haiku-5-5*",
+]
+
+[providers.anthropic.reasoning_overrides.reasoning]
+wire = "anthropic_adaptive"
+off = "disabled"
+low = "low"
+medium = "medium"
+high = "high"
+active_by_default = true
+omit_sampling = "always"
+replay = "signed"
+
+[[providers.anthropic.reasoning_overrides]]
+models = ["claude-opus-4-7*", "claude-opus-4-8*"]
+
+[providers.anthropic.reasoning_overrides.reasoning]
+wire = "anthropic_adaptive"
+off = "disabled"
+low = "low"
+medium = "medium"
+high = "high"
+omit_sampling = "always"
+replay = "signed"
+
+[[providers.anthropic.reasoning_overrides]]
+models = ["claude-opus-4-6*", "claude-sonnet-4-6*"]
+
+[providers.anthropic.reasoning_overrides.reasoning]
+wire = "anthropic_adaptive"
+off = "disabled"
+low = "low"
+medium = "medium"
+high = "high"
+omit_sampling = "when_thinking"
+replay = "signed"
+
+[[providers.anthropic.reasoning_overrides]]
+models = ["claude-opus-4-5*", "claude-haiku-4-5*"]
+
+[providers.anthropic.reasoning_overrides.reasoning]
+wire = "anthropic_budget"
+off = "disabled"
+low = "2048"
+medium = "8192"
+high = "16384"
+omit_sampling = "when_thinking"
+replay = "signed"
