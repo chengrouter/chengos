@@ -15,6 +15,7 @@
 #   - restart failure triggering an automatic restore
 #   - rollback restoring the previous package and version record
 #   - rollback refused for an irreversible migration policy
+#   - the download mirror, and falling back from it to GitHub
 #
 # Usage: bash deploy/tests/update-smoke.sh
 set -uo pipefail
@@ -318,6 +319,79 @@ assert_eq "reversible" "$(rel_migration_policy "$ROOT_IRR")" "defaults to a reve
 printf 'irreversible\n' > "${ROOT_IRR}/config/.migration-policy"
 assert_eq "irreversible" "$(rel_migration_policy "$ROOT_IRR")" "reads the declared policy from the package"
 assert_false "refuses automatic rollback for an irreversible release" rel_rollback_allowed "$ROOT_IRR"
+
+# ── Download sources ──────────────────────────────────────────────────────────
+
+section "Download mirror and GitHub fallback"
+
+# Both hosts are directories served through file:// URLs.
+SOURCES="${WORK_ROOT}/sources"
+MIRROR="${SOURCES}/mirror"
+GH_RELEASES="${SOURCES}/github/${CHENGOS_REPO}/releases/download/v0.2.0"
+GH_API="${SOURCES}/api/repos/${CHENGOS_REPO}/releases"
+mkdir -p "${MIRROR}/v0.2.0" "$GH_RELEASES" "$GH_API" "${SOURCES}/build"
+ARCHIVE_SRC="$(make_fixture_archive "0.2.0" "${SOURCES}/build")"
+ARCHIVE_SRC_NAME="$(basename "$ARCHIVE_SRC")"
+SHA_SRC="$(awk '{print $1}' "${ARCHIVE_SRC}.sha256")"
+cp "$ARCHIVE_SRC" "${ARCHIVE_SRC}.sha256" "$GH_RELEASES/"
+cp "$ARCHIVE_SRC" "${MIRROR}/v0.2.0/"
+
+write_mirror_manifest() {
+    cat > "${MIRROR}/latest.json" <<JSON
+{
+  "version": "v$1",
+  "platforms": [
+    {
+      "assetName": "ChengApp_$1_amd64.deb",
+      "sha256": "$(printf '0%.0s' {1..64})"
+    },
+    {
+      "assetName": "${ARCHIVE_SRC_NAME}",
+      "sha256": "$2"
+    }
+  ]
+}
+JSON
+}
+
+# Runs a library function against the fixture hosts; $1 is the GitHub host.
+with_sources() {
+    local github="$1"
+    shift
+    CHENGOS_RELEASE_MIRROR_URL="${MIRROR_URL-file://${MIRROR}}" \
+    CHENGOS_GITHUB_BASE="file://${SOURCES}/${github}" \
+    CHENGOS_GITHUB_API="file://${SOURCES}/${github/github/api}" \
+        "$@" 2>/dev/null
+}
+
+download_case() {
+    local github="$1" stage
+    stage="$(mktemp -d "${SOURCES}/stage-XXXXXX")"
+    local archive
+    archive="$(with_sources "$github" rel_download_release "0.2.0" "$stage")" || return 1
+    [[ "$archive" == "${stage}/${ARCHIVE_SRC_NAME}" ]] && rel_verify_checksum "$archive" >/dev/null
+}
+
+write_mirror_manifest "0.2.0" "$SHA_SRC"
+assert_true "downloads from the mirror while GitHub is unreachable" download_case offline
+write_mirror_manifest "0.2.0" "$(printf 'a%.0s' {1..64})"
+assert_false "never accepts a mirror archive with the wrong digest" download_case offline
+assert_true "falls back to GitHub when the mirror digest does not match" download_case github
+write_mirror_manifest "0.3.0" "$SHA_SRC"
+assert_false "does not use the mirror for a version it does not list" download_case offline
+assert_true "falls back to GitHub for a version the mirror does not list" download_case github
+
+printf '{ "tag_name": "v0.2.0" }\n' > "${GH_API}/latest"
+assert_eq "0.2.0" "$(with_sources github rel_fetch_latest_version)" "GitHub decides the latest version"
+assert_eq "0.3.0" "$(with_sources offline rel_fetch_latest_version)" "the mirror answers when GitHub is unreachable"
+MIRROR_URL=""
+assert_true "uses GitHub alone when the mirror is disabled" download_case github
+assert_eq "" "$(with_sources offline rel_fetch_latest_version)" "reports no version when neither source answers"
+unset MIRROR_URL
+
+assert_eq "" "$(unset CHENGOS_RELEASE_MIRROR_URL; CHENGOS_REPO=someone/fork; \
+    source "${DEPLOY_DIR}/lib/release-update.sh"; printf '%s' "$CHENGOS_RELEASE_MIRROR_URL")" \
+    "a custom repository never uses the official mirror"
 
 # ── Summary ───────────────────────────────────────────────────────────────────
 

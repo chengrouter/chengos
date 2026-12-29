@@ -84,7 +84,7 @@ find_local_tarball() {
 # The R2 mirror is tried first and its package must match the published SHA-256.
 # Any problem with the mirror falls back to GitHub.
 # Defined early so it is available in the bootstrap block below.
-RELEASE_MIRROR_URL="${CHENGOS_RELEASE_MIRROR_URL:-https://dl.chengos.com/releases}"
+RELEASE_MIRROR_URL="${CHENGOS_RELEASE_MIRROR_URL-https://dl.chengos.com/releases}"
 DOWNLOADED_RELEASE_TAG=""
 download_latest_release() {
     local dest="$1" manifest tag sha name url

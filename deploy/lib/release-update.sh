@@ -23,6 +23,14 @@
 : "${CHENGOS_REPO:=chengrouter/chengos}"
 : "${CHENGOS_GITHUB_API:=https://api.github.com}"
 : "${CHENGOS_GITHUB_BASE:=https://github.com}"
+# Cloudflare R2 mirror of the latest official release. Set it to an empty value
+# to use GitHub only. It never applies to a custom repository or GitHub host,
+# whose releases it does not carry.
+if [[ "$CHENGOS_REPO" == "chengrouter/chengos" && "$CHENGOS_GITHUB_BASE" == "https://github.com" ]]; then
+    : "${CHENGOS_RELEASE_MIRROR_URL=https://dl.chengos.com/releases}"
+else
+    : "${CHENGOS_RELEASE_MIRROR_URL=}"
+fi
 # Short timeouts: a status check must never hang a terminal, and an update must
 # fail loudly rather than stall.
 : "${CHENGOS_META_TIMEOUT:=10}"
@@ -111,20 +119,31 @@ rel_write_installed_version() {
 
 # ── Release discovery ─────────────────────────────────────────────────────────
 
-# Latest stable release version, bare SemVer, from the GitHub Releases API.
-# Prints nothing and returns non-zero on any network/parse failure so callers
-# can report "latest version unavailable" instead of "up to date".
-rel_fetch_latest_version() {
-    command -v curl >/dev/null 2>&1 || return 1
+# The mirror's manifest of the latest release, or non-zero without a mirror.
+rel_fetch_mirror_manifest() {
+    [[ -n "${CHENGOS_RELEASE_MIRROR_URL:-}" ]] || return 1
+    curl -fsSL --max-time "$CHENGOS_META_TIMEOUT" "${CHENGOS_RELEASE_MIRROR_URL}/latest.json" 2>/dev/null
+}
 
-    local body
-    body="$(curl -fsSL --max-time "$CHENGOS_META_TIMEOUT" \
+rel_manifest_version() {
+    rel_normalize_version "$(awk -F'"' '$2 == "version" { print $4; exit }' <<< "${1:-}")"
+}
+
+# SHA-256 the manifest publishes for one asset: the digest that follows that
+# asset's own assetName.
+rel_manifest_sha256() {
+    awk -F'"' -v name="${2:?asset name required}" \
+        '$2 == "assetName" { hit = ($4 == name) } hit && $2 == "sha256" { print $4; exit }' <<< "${1:-}"
+}
+
+# Latest release tag according to GitHub.
+rel_fetch_github_tag() {
+    local body tag=""
+    if body="$(curl -fsSL --max-time "$CHENGOS_META_TIMEOUT" \
         -H 'Accept: application/vnd.github+json' \
-        "${CHENGOS_GITHUB_API}/repos/${CHENGOS_REPO}/releases/latest" 2>/dev/null)" || return 1
-
-    local tag
-    tag="$(printf '%s' "$body" | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)"
-
+        "${CHENGOS_GITHUB_API}/repos/${CHENGOS_REPO}/releases/latest" 2>/dev/null)"; then
+        tag="$(printf '%s' "$body" | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1)"
+    fi
     if [[ -z "$tag" ]]; then
         # Fall back to the HTML redirect when the API is rate limited.
         local effective
@@ -132,10 +151,25 @@ rel_fetch_latest_version() {
             "${CHENGOS_GITHUB_BASE}/${CHENGOS_REPO}/releases/latest" 2>/dev/null)" || return 1
         tag="${effective##*/tag/}"
     fi
+    printf '%s' "$tag"
+}
 
-    local version
-    version="$(rel_normalize_version "$tag")"
-    rel_is_stable_semver "$version" || return 1
+# Latest stable release version, bare SemVer. Prints nothing and returns
+# non-zero on any network/parse failure so callers can report "latest version
+# unavailable" instead of "up to date".
+#
+# GitHub is authoritative and asked first: a mirror that stopped syncing must
+# not hide a new release. The mirror answers only when GitHub cannot.
+rel_fetch_latest_version() {
+    command -v curl >/dev/null 2>&1 || return 1
+
+    local version manifest
+    version="$(rel_normalize_version "$(rel_fetch_github_tag || true)")"
+    if ! rel_is_stable_semver "$version"; then
+        manifest="$(rel_fetch_mirror_manifest)" || return 1
+        version="$(rel_manifest_version "$manifest")"
+        rel_is_stable_semver "$version" || return 1
+    fi
     printf '%s' "$version"
 }
 
@@ -153,6 +187,31 @@ rel_asset_url() {
 
 # ── Download and verification ─────────────────────────────────────────────────
 
+# Downloads one release archive from the mirror and verifies it, leaving the
+# published digest in "${archive_path}.sha256". Fails, leaving nothing behind,
+# when the mirror does not carry this version or the archive does not match.
+rel_download_from_mirror() {
+    local version="${1:?version required}" archive_path="${2:?archive path required}"
+    local archive_name manifest sha
+    archive_name="$(basename "$archive_path")"
+
+    manifest="$(rel_fetch_mirror_manifest)" || return 1
+    [[ "$(rel_manifest_version "$manifest")" == "$version" ]] || return 1
+    sha="$(rel_manifest_sha256 "$manifest" "$archive_name")"
+    [[ "$sha" =~ ^[0-9a-f]{64}$ ]] || return 1
+
+    printf '%s  %s\n' "$sha" "$archive_name" > "${archive_path}.sha256"
+    # Give up on a stalled transfer instead of waiting out the full timeout.
+    if curl -fL --max-time "$CHENGOS_DOWNLOAD_TIMEOUT" --speed-limit 1024 --speed-time 30 \
+        "${CHENGOS_RELEASE_MIRROR_URL}/v${version}/${archive_name}" -o "$archive_path" \
+        && rel_verify_checksum "$archive_path" >&2; then
+        return 0
+    fi
+    rm -f "$archive_path" "${archive_path}.sha256"
+    rel_warn "the download mirror failed; using GitHub instead"
+    return 1
+}
+
 # Downloads the versioned archive, its checksum, and — when published — its
 # detached signature into $stage_dir. Prints the archive path on success.
 rel_download_release() {
@@ -168,17 +227,19 @@ rel_download_release() {
     archive_path="${stage_dir}/${archive_name}"
 
     rel_log "Downloading ${archive_name}" >&2
-    if ! curl -fL --max-time "$CHENGOS_DOWNLOAD_TIMEOUT" \
-        "$(rel_asset_url "$version" "$archive_name")" -o "$archive_path"; then
-        rel_error "failed to download release asset ${archive_name}"
-        return 1
-    fi
+    if ! rel_download_from_mirror "$version" "$archive_path"; then
+        if ! curl -fL --max-time "$CHENGOS_DOWNLOAD_TIMEOUT" \
+            "$(rel_asset_url "$version" "$archive_name")" -o "$archive_path"; then
+            rel_error "failed to download release asset ${archive_name}"
+            return 1
+        fi
 
-    # The checksum is mandatory: an unverifiable artifact is never installed.
-    if ! curl -fL --max-time "$CHENGOS_META_TIMEOUT" \
-        "$(rel_asset_url "$version" "${archive_name}.sha256")" -o "${archive_path}.sha256"; then
-        rel_error "release ${version} does not publish ${archive_name}.sha256; refusing to install an unverifiable artifact"
-        return 1
+        # The checksum is mandatory: an unverifiable artifact is never installed.
+        if ! curl -fL --max-time "$CHENGOS_META_TIMEOUT" \
+            "$(rel_asset_url "$version" "${archive_name}.sha256")" -o "${archive_path}.sha256"; then
+            rel_error "release ${version} does not publish ${archive_name}.sha256; refusing to install an unverifiable artifact"
+            return 1
+        fi
     fi
 
     # The signature is optional while signing is being rolled out; the policy

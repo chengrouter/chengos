@@ -22,6 +22,13 @@ Every release section must declare its rollback compatibility so operators and
 
 ## [Unreleased]
 
+### Changed
+
+- `chengos.sh update` downloads the release package from the Cloudflare R2
+  mirror (`dl.chengos.com`) and verifies its SHA-256, falling back to GitHub.
+  It can also find the latest version there when GitHub is unreachable. Set
+  `CHENGOS_RELEASE_MIRROR_URL=` (empty) to use GitHub only.
+
 ## [0.4.4] - 2026-12-26
 
 ### Release notes
