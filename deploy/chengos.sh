@@ -77,9 +77,53 @@ find_local_tarball() {
     return 1
 }
 
+# ── Release Package Download ──────────────────────────────────────────────────
+# Downloads the latest release package to $1 and sets DOWNLOADED_RELEASE_TAG
+# (empty when the version could not be determined).
+#
+# The R2 mirror is tried first and its package must match the published SHA-256.
+# Any problem with the mirror falls back to GitHub.
+# Defined early so it is available in the bootstrap block below.
+RELEASE_MIRROR_URL="${CHENGOS_RELEASE_MIRROR_URL:-https://dl.chengos.com/releases}"
+DOWNLOADED_RELEASE_TAG=""
+download_latest_release() {
+    local dest="$1" manifest tag sha name url
+    local repo_url="https://github.com/chengrouter/chengos"
+    DOWNLOADED_RELEASE_TAG=""
+
+    if manifest="$(curl -fsSL --connect-timeout 10 --max-time 20 "${RELEASE_MIRROR_URL}/latest.json" 2>/dev/null)"; then
+        tag="$(sed -nE '/^ *"version": *"v[0-9.]+"/{s/^ *"version": *"(v[0-9.]+)".*/\1/p;q;}' <<< "$manifest")"
+        name="chengos-full-linux-amd64-${tag}.tar.gz"
+        # The digest that follows this package's own assetName.
+        sha="$(awk -F'"' -v name="$name" '$2 == "assetName" { hit = ($4 == name) } hit && $2 == "sha256" { print $4; exit }' <<< "$manifest")"
+        if [[ -n "$tag" && "$sha" =~ ^[0-9a-f]{64}$ ]]; then
+            # Give up on a stalled transfer rather than hanging the install.
+            if curl -sSfL --connect-timeout 10 --speed-limit 1024 --speed-time 30 \
+                "${RELEASE_MIRROR_URL}/${tag}/${name}" -o "$dest" \
+                && echo "${sha}  ${dest}" | sha256sum --check --status 2>/dev/null; then
+                DOWNLOADED_RELEASE_TAG="$tag"
+                return 0
+            fi
+            echo "Mirror download failed or did not match its checksum; trying GitHub..." >&2
+        fi
+    fi
+
+    tag="$(curl -fsSLI -o /dev/null -w '%{url_effective}' "${repo_url}/releases/latest" 2>/dev/null | sed 's#.*/tag/##' || true)"
+    if [[ -n "$tag" ]]; then
+        url="${repo_url}/releases/download/${tag}/chengos-full-linux-amd64-${tag}.tar.gz"
+    else
+        url="${repo_url}/releases/latest/download/chengos-full-linux-amd64.tar.gz"
+    fi
+    if ! curl -sSfL "$url" -o "$dest"; then
+        echo "ERROR: Failed to download release from ${url}." >&2
+        return 1
+    fi
+    DOWNLOADED_RELEASE_TAG="$tag"
+}
+
 # ── Dual Mode Detection (Bootstrap vs Local) ──────────────────────────────────
 # If the script is run standalone without the deployment folders around,
-# it acts as a Bootstrapper to download the release from GitHub.
+# it acts as a Bootstrapper to download the release package.
 if [[ ! -f "start.sh" && ! -d "hybrid" && ! -d "deploy" ]]; then
     echo "================================================="
     echo "       ChengOS One-Click Installer Bootstrap"
@@ -99,20 +143,12 @@ if [[ ! -f "start.sh" && ! -d "hybrid" && ! -d "deploy" ]]; then
         cp "$TARBALL_PATH" chengos.tar.gz
     else
         echo "No local package found. Downloading the latest ChengOS release package..."
-        REPO_URL="https://github.com/chengrouter/chengos"
-        RELEASE_TAG="$(curl -fsSLI -o /dev/null -w '%{url_effective}' "${REPO_URL}/releases/latest" 2>/dev/null | sed 's#.*/tag/##' || true)"
-        if [[ -n "$RELEASE_TAG" ]]; then
-            TARBALL_URL="${REPO_URL}/releases/download/${RELEASE_TAG}/chengos-full-linux-amd64-${RELEASE_TAG}.tar.gz"
-        else
-            TARBALL_URL="${REPO_URL}/releases/latest/download/chengos-full-linux-amd64.tar.gz"
-        fi
-
-        if ! curl -sSfL "$TARBALL_URL" -o chengos.tar.gz; then
-            echo "ERROR: Failed to download release from $TARBALL_URL."
+        if ! download_latest_release chengos.tar.gz; then
             echo "Please make sure you have created a Release and uploaded the release asset."
             echo "Or place the tarball in the same directory as chengos.sh."
             exit 1
         fi
+        RELEASE_TAG="$DOWNLOADED_RELEASE_TAG"
     fi
     
     echo "Extracting release package..."
@@ -1019,18 +1055,9 @@ install_cli_binary_only() {
         echo "Using local release package: ${tarball}"
     else
         echo "No local package found. Downloading the latest ChengOS release package..."
-        local repo_url="https://github.com/chengrouter/chengos"
-        local release_tag="$(curl -fsSLI -o /dev/null -w '%{url_effective}' "${repo_url}/releases/latest" 2>/dev/null | sed 's#.*/tag/##' || true)"
-        local tarball_url
-        if [[ -n "$release_tag" ]]; then
-            tarball_url="${repo_url}/releases/download/${release_tag}/chengos-full-linux-amd64-${release_tag}.tar.gz"
-        else
-            tarball_url="${repo_url}/releases/latest/download/chengos-full-linux-amd64.tar.gz"
-        fi
         tarball="/tmp/chengos_cli_download_$$.tar.gz"
         downloaded="true"
-        if ! curl -sSfL "$tarball_url" -o "$tarball"; then
-            echo "ERROR: Failed to download release from $tarball_url." >&2
+        if ! download_latest_release "$tarball"; then
             echo "Or place the tarball in the current directory and re-run." >&2
             rm -f "$tarball"
             return 1
@@ -2973,17 +3000,9 @@ if [[ $# -gt 0 ]]; then
                         echo "Using local release package: ${LOCAL_TARBALL_FOUND}"
                         TEMP_TAR="$LOCAL_TARBALL_FOUND"
                     else
-                        echo "No local package found. Downloading the latest pre-compiled release package from GitHub..."
-                        REPO_URL="https://github.com/chengrouter/chengos"
-                        RELEASE_TAG="$(curl -fsSLI -o /dev/null -w '%{url_effective}' "${REPO_URL}/releases/latest" 2>/dev/null | sed 's#.*/tag/##' || true)"
-                        if [[ -n "$RELEASE_TAG" ]]; then
-                            TARBALL_URL="${REPO_URL}/releases/download/${RELEASE_TAG}/chengos-full-linux-amd64-${RELEASE_TAG}.tar.gz"
-                        else
-                            TARBALL_URL="${REPO_URL}/releases/latest/download/chengos-full-linux-amd64.tar.gz"
-                        fi
+                        echo "No local package found. Downloading the latest pre-compiled release package..."
                         TEMP_TAR="/tmp/chengos_download_$$.tar.gz"
-                        if ! curl -sSfL "$TARBALL_URL" -o "$TEMP_TAR"; then
-                            echo "ERROR: Failed to download release from $TARBALL_URL."
+                        if ! download_latest_release "$TEMP_TAR"; then
                             echo "Please build the project locally or upload a valid Release asset."
                             echo "Or place the tarball in the same directory as chengos.sh."
                             exit 1
