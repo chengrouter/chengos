@@ -268,6 +268,7 @@ if [[ -n "$BROWSER_PROFILE_ROOT" ]]; then
     replace_env_line "BROWSER_PROFILE_ROOT" "${BROWSER_PROFILE_ROOT}"
 else
     replace_env_line "BROWSER_PROFILE_ROOT" "${ROOT_DIR}/runtime/browser-profiles"
+    replace_env_line "TEMPLATE_CACHE_DIR" "${ROOT_DIR}/runtime/template-cache"
 fi
 
 # Resolve global config and workflow template directories relative to the

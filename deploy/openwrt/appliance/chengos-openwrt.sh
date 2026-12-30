@@ -884,6 +884,8 @@ cmd_run_api() {
     export SKILLS_DIR="$data/skills"
     export SKILL_TEMPLATES_DIR="$data/current/skill-templates"
     export TEMPLATE_WORKFLOWS_DIR="$data/current/workflow-templates"
+    # Outside the release directory, so an update keeps downloaded templates.
+    export TEMPLATE_CACHE_DIR="$data/home/template-cache"
     export CHENG_WORKSPACE_ROOT="$data/home/workspace"
     export CHENGOS_ROUTER_SOCKET="$ROUTER_SOCKET"
     exec "$data/current/bin/cheng-api"
