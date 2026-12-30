@@ -15,13 +15,11 @@ description: 用户要求创建、导入、运行或跑通一个 ChengOS 工作�
 
 如果用户要求先讨论，只给出节点和连线的草图，等待确认后再创建。
 
-## 模板的三个来源
+## 模板的两个来源
 
-不要混用。
+不要混用。服务器上没有可供读取的模板源文件，只能使用已安装的工作流。
 
-**内置目录。** 目录名就是 key，位于 `chengflow/workflow-templates/<key>/workflow.json`。先列出目录确认当前有哪些 key，再读取选中的 `workflow.json` 复制图结构。
-
-**当前工作区的安装副本。** 调用 `GET /api/v1/workflow-template-sync/updates`，需要登录并带 `X-Workspace-Id`。没有工作区时不要调用。每一项有目录 `key`，安装后有 `installedWorkflowId`，用 `GET /api/v1/workflows/{installedWorkflowId}` 读取副本。只有用户想要工作区副本时，才用 `POST /api/v1/workflow-template-sync/sync` 配合 `mode: "add_missing"` 和 `templateKeys` 安装缺失的模板。
+**当前工作区已安装的工作流。** 调用 `GET /api/v1/workflow-template-sync/updates`，需要登录并带 `X-Workspace-Id`。没有工作区时不要调用。每一项有目录 `key`，安装后有 `installedWorkflowId`，用 `GET /api/v1/workflows/{installedWorkflowId}` 读取它的图，再复制其中的结构。如果合适的模板还没有安装，先征得用户同意，再用 `POST /api/v1/workflow-template-sync/sync` 配合 `mode: "add_missing"` 和 `templateKeys` 安装。
 
 **公共模板。** `GET /api/v1/workflows/templates` 返回标记为模板的数据库工作流。`GET /api/v1/workflows/templates/{id}` 的 `{id}` 必须是工作流 UUID，不能是目录 key。
 

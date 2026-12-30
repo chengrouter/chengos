@@ -1,9 +1,31 @@
 {
   "schemaVersion": 1,
   "key": "social-publishing",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "social_publishing",
   "description": "Chat workflow that prepares posts for video platforms. The agent writes the title, description and tags in Chinese and English, saves them as a draft on the publishing page, revises them on request, and reports progress. A person publishes the post with the ChengOS browser extension.",
   "sortOrder": 120,
-  "enabledByDefault": true
+  "enabledByDefault": true,
+  "minEngineVersion": "0.4.4",
+  "listed": true,
+  "display": {
+    "name": {
+      "zh-CN": "视频平台发布",
+      "en-US": "Social Publishing"
+    },
+    "summary": {
+      "zh-CN": "撰写中英文标题、简介和标签并存为草稿，由你确认后发布。",
+      "en-US": "Drafts titles, descriptions and tags in Chinese and English for you to publish."
+    },
+    "category": "publishing",
+    "icon": "megaphone",
+    "tags": [
+      "video",
+      "social"
+    ],
+    "setup": {
+      "zh-CN": "一个 AI 模型凭证；发布时需要 ChengOS 浏览器扩展，并登录各视频平台。",
+      "en-US": "An AI model credential. Publishing needs the ChengOS browser extension and a sign-in on each video platform."
+    }
+  }
 }

@@ -1,6 +1,6 @@
 {
   "name": "skills run",
-  "description": "Chat workflow with skill execution capability. Equips an LLM with a tools/skills_hub node, allowing it to discover and run installed Skills through natural language. Includes conversation memory for multi-turn interaction and reply persistence.",
+  "description": "Chat workflow that finds and uses installed Skills through natural language. The LLM has the Skills Hub, the workflow inspector to look up real node types and ports, and the workflow importer, which can add workflows to the current workspace. Includes conversation memory for multi-turn interaction and reply persistence.",
   "state": "active",
   "nodeCount": 7,
   "edgeCount": 6,
@@ -325,7 +325,9 @@
           "y": 830.3208597721432
         },
         "config": {
-          "tool_0": ""
+          "tool_0": "",
+          "tool_1": "",
+          "tool_2": ""
         },
         "inputs": [
           {
@@ -379,6 +381,20 @@
             "description": "tools slot 0",
             "group": "dynamic-array",
             "name": "tool_0",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "tools slot 0",
+            "group": "dynamic-array",
+            "name": "tool_1",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "tools slot 0",
+            "group": "dynamic-array",
+            "name": "tool_2",
             "required": false,
             "type": "string"
           }
@@ -559,6 +575,32 @@
             "type": "object"
           }
         ]
+      },
+      {
+        "nodeId": "e4349ea3-0071-4c4d-aedb-68740521d2a3",
+        "nodeType": "tools/workflow_inspect",
+        "name": "工作流检查器",
+        "position": {
+          "x": 1053.3695579665189,
+          "y": 1070
+        },
+        "config": {
+          "mode": "llm"
+        },
+        "inputs": [],
+        "outputs": []
+      },
+      {
+        "nodeId": "94c6d3a9-1c1c-40d0-bb2f-d34f3a6d6202",
+        "nodeType": "tools/import_workflow",
+        "name": "导入工作流",
+        "position": {
+          "x": 1053.3695579665189,
+          "y": 1192
+        },
+        "config": {},
+        "inputs": [],
+        "outputs": []
       }
     ],
     "edges": [
@@ -589,6 +631,20 @@
         "sourcePort": "agent_context",
         "targetNode": "c3daac0c-c40c-41fe-8030-b1744664d5e5",
         "targetPort": "context"
+      },
+      {
+        "edgeId": "f41cf3fc-0425-4913-847e-048f6a9085b3",
+        "sourceNode": "e4349ea3-0071-4c4d-aedb-68740521d2a3",
+        "sourcePort": "status",
+        "targetNode": "c3daac0c-c40c-41fe-8030-b1744664d5e5",
+        "targetPort": "tool_1"
+      },
+      {
+        "edgeId": "ab99c667-5245-4dca-9397-a2c0d1c5f5f5",
+        "sourceNode": "94c6d3a9-1c1c-40d0-bb2f-d34f3a6d6202",
+        "sourcePort": "workflow_id",
+        "targetNode": "c3daac0c-c40c-41fe-8030-b1744664d5e5",
+        "targetPort": "tool_2"
       }
     ],
     "notes": [],

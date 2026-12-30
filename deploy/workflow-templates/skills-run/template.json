@@ -1,9 +1,30 @@
 {
   "schemaVersion": 1,
   "key": "skills-run",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "name": "skills run",
-  "description": "Chat workflow with skill execution capability. Equips an LLM with a tools/skills_hub node, allowing it to discover and run installed Skills through natural language. Includes conversation memory for multi-turn interaction and reply persistence.",
+  "description": "Chat workflow that finds and uses installed Skills through natural language. The LLM has the Skills Hub, the workflow inspector to look up real node types and ports, and the workflow importer, which can add workflows to the current workspace. Includes conversation memory for multi-turn interaction and reply persistence.",
   "sortOrder": 70,
-  "enabledByDefault": true
+  "enabledByDefault": true,
+  "minEngineVersion": "0.4.4",
+  "listed": true,
+  "display": {
+    "name": {
+      "zh-CN": "技能运行",
+      "en-US": "Run Skills"
+    },
+    "summary": {
+      "zh-CN": "在对话中发现并使用已安装的技能，也可以创建工作流。",
+      "en-US": "Discover and use installed Skills from a conversation, including creating workflows."
+    },
+    "category": "automation",
+    "icon": "sparkles",
+    "tags": [
+      "skills"
+    ],
+    "setup": {
+      "zh-CN": "一个 AI 模型凭证。",
+      "en-US": "An AI model credential."
+    }
+  }
 }

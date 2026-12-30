@@ -5,5 +5,26 @@
   "name": "scheduled task",
   "description": "Chat workflow with scheduled task management. Equips an LLM with a tools/schedule node, allowing it to create, list, and manage scheduled tasks through natural language. Includes conversation memory for multi-turn task configuration and reply persistence.",
   "sortOrder": 60,
-  "enabledByDefault": true
+  "enabledByDefault": true,
+  "minEngineVersion": "0.4.4",
+  "listed": true,
+  "display": {
+    "name": {
+      "zh-CN": "定时任务",
+      "en-US": "Scheduled Tasks"
+    },
+    "summary": {
+      "zh-CN": "用自然语言创建、查看和管理定时任务。",
+      "en-US": "Create, list and manage scheduled tasks in natural language."
+    },
+    "category": "automation",
+    "icon": "clock",
+    "tags": [
+      "schedule"
+    ],
+    "setup": {
+      "zh-CN": "一个 AI 模型凭证。",
+      "en-US": "An AI model credential."
+    }
+  }
 }

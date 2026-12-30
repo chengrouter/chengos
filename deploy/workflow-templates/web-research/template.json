@@ -5,5 +5,22 @@
   "name": "web_research",
   "description": "ReAct agent limited to read-only web tools: search, page fetching and article extraction through tools/web, plus tools/browser for pages that need JavaScript. No file, shell, mail, download, login, or page-interaction capability. Used as the web_research sub-workflow of main_chat.",
   "sortOrder": 100,
-  "enabledByDefault": true
+  "enabledByDefault": true,
+  "minEngineVersion": "0.4.4",
+  "listed": false,
+  "display": {
+    "name": {
+      "zh-CN": "联网调研",
+      "en-US": "Web Research"
+    },
+    "summary": {
+      "zh-CN": "只读的网页搜索、抓取与正文提取。",
+      "en-US": "Read-only web search, page fetching and article extraction."
+    },
+    "category": "research",
+    "icon": "search",
+    "tags": [
+      "web"
+    ]
+  }
 }

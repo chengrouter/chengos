@@ -1,9 +1,31 @@
 {
   "schemaVersion": 1,
   "key": "create-workflow",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "name": "create_workflow",
-  "description": "ReAct Agent that creates new workflows through natural language. Equips a ReAct agent with file operations (tools/file_ops_hub), workflow inspection (tools/workflow_inspect), repository fetching (tools/fetch_repository), and workflow import (tools/import_workflow) tools. Reads workflow templates from files, inspects available node schemas, and generates complete workflow definitions.",
+  "description": "ReAct Agent that creates new workflows through natural language. Inspects the node schemas of the running engine and the workflows already installed in the workspace (tools/workflow_inspect), then validates and imports a complete workflow (tools/import_workflow). Can read reference repositories and files when the user points to them.",
   "sortOrder": 10,
-  "enabledByDefault": true
+  "enabledByDefault": true,
+  "minEngineVersion": "0.4.4",
+  "listed": true,
+  "display": {
+    "name": {
+      "zh-CN": "创建工作流",
+      "en-US": "Create Workflow"
+    },
+    "summary": {
+      "zh-CN": "用自然语言描述需求，自动搭建、校验并导入工作流。",
+      "en-US": "Describe what you need and get a validated workflow imported into your workspace."
+    },
+    "category": "development",
+    "icon": "workflow",
+    "tags": [
+      "agent",
+      "workflow"
+    ],
+    "setup": {
+      "zh-CN": "一个 AI 模型凭证。",
+      "en-US": "An AI model credential."
+    }
+  }
 }

@@ -1,6 +1,6 @@
 {
   "name": "create_workflow",
-  "description": "ReAct Agent that creates new workflows through natural language. Equips a ReAct agent with file operations (tools/file_ops_hub), workflow inspection (tools/workflow_inspect), repository fetching (tools/fetch_repository), and workflow import (tools/import_workflow) tools. Reads workflow templates from files, inspects available node schemas, and generates complete workflow definitions.",
+  "description": "ReAct Agent that creates new workflows through natural language. Inspects the node schemas of the running engine and the workflows already installed in the workspace (tools/workflow_inspect), then validates and imports a complete workflow (tools/import_workflow). Can read reference repositories and files when the user points to them.",
   "state": "active",
   "nodeCount": 11,
   "edgeCount": 10,
@@ -341,9 +341,7 @@
           "x": 1075.866156791198,
           "y": 1124.3810854429755
         },
-        "config": {
-          "sandbox_root": "/home/cheng/works/chengos/chengflow/examples"
-        },
+        "config": {},
         "inputs": [],
         "outputs": []
       },
@@ -369,22 +367,20 @@
           "x": 788.0858656078883,
           "y": 864.7782494149816
         },
-        "config": {
-          "sandbox_root": "/home/cheng/works/chengos/chengflow/examples"
-        },
+        "config": {},
         "inputs": [],
         "outputs": []
       },
       {
         "nodeId": "3fc11f33-6f08-4ad5-a9dc-3ffadecb381d",
-        "nodeType": "io/read_file",
-        "name": "读取文件",
+        "nodeType": "io/input_text",
+        "name": "创建工作流指南",
         "position": {
           "x": 783.9658270425334,
           "y": 782.2959503000386
         },
         "config": {
-          "file_path": "artifact://e3fba7e4-ede7-4756-b8d1-8d6b8917bbfa"
+          "text": "# Create a workflow\n\nYou turn a request into a workflow that is imported into the user's current workspace.\n\n## Tools\n\n- `tools/workflow_inspect` reads the running engine. It is the only source of truth for node types, port names, and schemas. Never rely on memory for them.\n  - `list_node_types` finds node types. Use `get_node_schema` or `list_ports` for each type you plan to use.\n  - `list_workflows` and `get_workflow` read workflows already installed in this workspace. Use one as a starting point when it is close to the request. Template files on disk are not available.\n  - `validate_workflow` checks a draft graph.\n- `tools/import_workflow` creates the workflow. Use the structured form: `workflow_key`, `name`, `nodes`, and `edges`. Give every node a short unique `key`; edges refer to nodes by `sourceKey` and `targetKey`. The tool generates the ids. Do not send `content` together with these fields.\n- `tools/fetch_repository` and `tools/file_ops_hub` read reference material. Use them only when the user points to a repository or a file.\n\n## Steps\n\n1. Work out the input, the processing steps, and the output. Ask a question only when the answer changes the graph.\n2. Check whether an installed workflow already does most of it.\n3. Look up the schema of every node type you will use. Copy port names exactly.\n4. Build the smallest graph that does the job. A chat workflow starts with `chat/input` and ends with `chat/output`, and passes `context` through the agent or LLM node.\n5. Validate the draft and fix every reported error.\n6. Import it. If the import fails, read the error, fix the graph, and import again with the same `workflow_key`.\n7. Tell the user the workflow name, what it does, and which credentials or settings they still have to fill in.\n\n## Rules\n\n- Never put a secret in a node's `config`. Name the credential the user has to choose instead.\n- Set the model to `auto` unless the user names one.\n- Do not claim that the workflow was tested. Importing it does not run it.\n"
         },
         "inputs": [],
         "outputs": []
@@ -582,7 +578,7 @@
       {
         "edgeId": "37a84310-639b-46ed-91bd-a18610852d0c",
         "sourceNode": "3fc11f33-6f08-4ad5-a9dc-3ffadecb381d",
-        "sourcePort": "content",
+        "sourcePort": "text",
         "targetNode": "7287d36b-2d17-4112-82a8-b01bcedfd0d6",
         "targetPort": "instruction_prompt"
       },

@@ -56,8 +56,8 @@
 1. 新建 `skill-templates/<key>/`，`<key>` 必须是安全的 slug。
 2. 编写 `SKILL.md`（YAML frontmatter 至少包含 `name` 和 `description`，`name` 与 `<key>` 一致）。
 3. 编写 `template.json`：`schemaVersion: 1`，`key` 必须等于目录名，另含 `version`、`name`、
-   `description`、`sortOrder`、`enabledByDefault`、`requiresWorkflowTemplates`。
+   `description`、`sortOrder`、`enabledByDefault`、`minEngineVersion`、`listed`、`requires`、`display`。
 4. （可选）添加 `references/`、`scripts/`、`skill.yaml`、`workflow.json`。
-5. 修改模板内容后提升 `template.json` 的 `version`。未被用户修改过的实例会按内容哈希自动升级；
-   被修改过的实例只显示"有可用更新"。
+5. 修改模板内容后提升 `template.json` 的 `version`。已安装的实例不会自动升级，只显示"有可用更新"，
+   由用户确认后更新；被修改过的实例需要单独确认覆盖。
 6. 在本文件的表格中登记。

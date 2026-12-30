@@ -5,5 +5,23 @@
   "name": "tools_user",
   "description": "ReAct agent workflow with file and document tools. Equips a ReAct agent with tools/file_ops_hub for reading, writing, and editing files within a sandbox, and document/ops_hub for reading workspace documents and proposing edits to the documents the user attached to the message (staged for review, never applied directly). Includes conversation memory and reply persistence. Used as the tools sub-workflow of main_chat.",
   "sortOrder": 90,
-  "enabledByDefault": true
+  "enabledByDefault": true,
+  "minEngineVersion": "0.4.4",
+  "listed": false,
+  "display": {
+    "name": {
+      "zh-CN": "工具助手",
+      "en-US": "Tools Assistant"
+    },
+    "summary": {
+      "zh-CN": "在沙箱中读写文件，并对文档提出修改建议。",
+      "en-US": "Works with files in a sandbox and proposes edits to your documents."
+    },
+    "category": "development",
+    "icon": "wrench",
+    "tags": [
+      "files",
+      "documents"
+    ]
+  }
 }

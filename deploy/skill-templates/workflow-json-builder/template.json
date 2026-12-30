@@ -6,5 +6,22 @@
   "description": "Guides a user through designing a workflow and produces a canonical importable workflow JSON file without creating, saving, or running it.",
   "sortOrder": 20,
   "enabledByDefault": true,
-  "requiresWorkflowTemplates": []
+  "minEngineVersion": "0.4.4",
+  "listed": true,
+  "display": {
+    "name": {
+      "zh-CN": "工作流 JSON 生成",
+      "en-US": "Workflow JSON Builder"
+    },
+    "summary": {
+      "zh-CN": "引导设计工作流并生成可导入的 JSON 文件。",
+      "en-US": "Guides a workflow design and produces an importable JSON file."
+    },
+    "category": "development",
+    "icon": "braces",
+    "tags": [
+      "workflow",
+      "json"
+    ]
+  }
 }

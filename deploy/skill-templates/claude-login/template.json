@@ -6,5 +6,33 @@
   "description": "Connects or reconnects a Claude Code subscription through the server-managed login. Sign-in email, link and authorization code are handled server-side; the user approves the login and clicks Authorize.",
   "sortOrder": 40,
   "enabledByDefault": false,
-  "requiresWorkflowTemplates": ["claude-login-assistant"]
+  "minEngineVersion": "0.4.4",
+  "listed": true,
+  "requires": [
+    {
+      "kind": "workflow",
+      "key": "claude-login-assistant",
+      "minVersion": "1.1.0"
+    }
+  ],
+  "display": {
+    "name": {
+      "zh-CN": "Claude 登录",
+      "en-US": "Claude Login"
+    },
+    "summary": {
+      "zh-CN": "通过服务器托管的登录连接 Claude Code 订阅。",
+      "en-US": "Connects a Claude Code subscription through the server-managed login."
+    },
+    "category": "account",
+    "icon": "key-round",
+    "tags": [
+      "claude",
+      "login"
+    ],
+    "setup": {
+      "zh-CN": "你的 Claude 订阅账号。",
+      "en-US": "Your Claude subscription account."
+    }
+  }
 }

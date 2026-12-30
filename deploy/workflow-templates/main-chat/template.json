@@ -1,9 +1,58 @@
 {
   "schemaVersion": 1,
   "key": "main-chat",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "name": "main_chat",
   "description": "Main chat workflow with two-stage routing: a utils/condition_router handles explicit user shortcuts (memory, need_tools, no_memory, web_research, knowledge_rag) with zero routing overhead, and an ai/decision_branch (Jev) semantically dispatches remaining requests to the smallest capable sub-workflow (no-memory-chat for stateless one-shot queries, web_research for public web lookups, knowledge_rag for the private knowledge base, tools_user for workspace file/document tasks, and memory_chat as the default fallback for ordinary or multi-turn conversations).",
   "sortOrder": 30,
-  "enabledByDefault": true
+  "enabledByDefault": true,
+  "minEngineVersion": "0.4.4",
+  "listed": true,
+  "requires": [
+    {
+      "kind": "workflow",
+      "key": "memory-chat",
+      "minVersion": "1.1.0"
+    },
+    {
+      "kind": "workflow",
+      "key": "no-memory-chat",
+      "minVersion": "1.1.0"
+    },
+    {
+      "kind": "workflow",
+      "key": "tools-user",
+      "minVersion": "1.2.0"
+    },
+    {
+      "kind": "workflow",
+      "key": "web-research",
+      "minVersion": "1.0.0"
+    },
+    {
+      "kind": "workflow",
+      "key": "knowledge-rag",
+      "minVersion": "1.0.0"
+    }
+  ],
+  "display": {
+    "name": {
+      "zh-CN": "主对话",
+      "en-US": "Main Chat"
+    },
+    "summary": {
+      "zh-CN": "默认对话助手，自动选择记忆、工具、联网调研或知识库能力。",
+      "en-US": "The default assistant. Picks memory, tools, web research or the knowledge base per request."
+    },
+    "category": "chat",
+    "icon": "message-circle",
+    "tags": [
+      "assistant",
+      "routing"
+    ],
+    "setup": {
+      "zh-CN": "一个 AI 模型凭证；使用知识库还需要嵌入模型凭证。",
+      "en-US": "An AI model credential. The knowledge base also needs an embedding model credential."
+    }
+  }
 }
