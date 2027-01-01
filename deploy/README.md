@@ -149,7 +149,6 @@ deploy/
 ├── config/                 # 共享配置文件、节点 i18n 覆盖与全局预设 (presets.yaml/shortcuts.yaml)
 ├── infra/                  # 数据库 Docker Compose 描述文件 (Postgres / Valkey / Qdrant)
 ├── skills/                 # 系统预置 Skill 技能定义库与 skill-importer 导入器
-├── workflow-templates/     # 预置工作流模板库 (启动时自动安装到新工作区)
 ├── models/                 # 可选的本地 OCR/AI 模型存储目录
 ├── logs/                   # 系统运行日志输出目录
 ├── workspace/              # CLI 与工作流沙箱文件存储目录
@@ -500,7 +499,6 @@ deploy/
 ├── config/                 # Shared configs, i18n overrides, presets (presets.yaml/shortcuts.yaml)
 ├── infra/                  # Database docker-compose files (Postgres / Valkey / Qdrant)
 ├── skills/                 # Built-in skills library and skill-importer
-├── workflow-templates/     # Pre-built workflow templates (auto-installed on boot)
 ├── models/                 # Optional local OCR/AI model storage
 ├── logs/                   # System runtime logs
 ├── workspace/              # CLI & sandbox workspace storage

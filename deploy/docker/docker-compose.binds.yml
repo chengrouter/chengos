@@ -14,5 +14,3 @@ services:
       - ../logs:/app/logs
       - ../runtime:/app/runtime
       - ../models:/home/chengos/.chengflow/models
-      - ../workflow-templates:/app/workflow-templates:ro
-      - ../skill-templates:/app/skill-templates:ro

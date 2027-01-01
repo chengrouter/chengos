@@ -90,8 +90,6 @@ services:
       SKILLS_DIR: /app/skills
       NODE_SKILLS_DIR: /app/node_skills
       CHENG_GLOBAL_CONFIG_DIR: /app/config
-      TEMPLATE_WORKFLOWS_DIR: /app/workflow-templates
-      SKILL_TEMPLATES_DIR: /app/skill-templates
       # In the runtime/ bind mount, so downloaded templates survive an update.
       TEMPLATE_CACHE_DIR: /app/runtime/template-cache
       # The deployment settings panel edits this file. `env_file` above only
@@ -130,8 +128,6 @@ services:
       - ../models:/home/chengos/.chengflow/models
       - ../node_skills:/app/node_skills
       - ../workspace:/app/workspace
-      - ../workflow-templates:/app/workflow-templates:ro
-      - ../skill-templates:/app/skill-templates:ro
     ports:
       - "127.0.0.1:${API_PORT:-19225}:3000"
     # Lets an optional host-run `laya serve` be reached as

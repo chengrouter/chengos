@@ -44,8 +44,9 @@ fi
 
 # Package-owned entries living under the shared resource directory.
 # `skills` is deliberately absent: it holds per-workspace Skill instances
-# (runtime data). Only the read-only `skill-templates` ship with a release.
-REL_PACKAGE_DIRS=(bin ui app config workflow-templates skill-templates node_skills infra)
+# (runtime data). Built-in templates are embedded in the binary and fetched
+# from ChengHub instead of shipping as directories.
+REL_PACKAGE_DIRS=(bin ui app config node_skills infra)
 REL_PACKAGE_FILES=(.env.example VERSION)
 # Package-owned deployment scripts living under the hybrid directory.
 REL_HYBRID_SCRIPTS=(start.sh stop.sh status.sh generate-env.sh)

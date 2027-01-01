@@ -72,9 +72,7 @@ mkdir -p "${ROOT}/bin" "${ROOT}/lib"
 install -m 0755 "$BINARY" "${ROOT}/bin/cheng-api"
 install -m 0755 "$HELPER" "${ROOT}/bin/chengos-router-helper"
 cp -a "$UI_DIR" "${ROOT}/ui"
-for dir in config skill-templates workflow-templates; do
-    cp -a "${CHENGFLOW}/${dir}" "${ROOT}/${dir}"
-done
+cp -a "${CHENGFLOW}/config" "${ROOT}/config"
 install -m 0755 "${OPENWRT_DIR}/appliance/chengos-openwrt.sh" "${ROOT}/chengos-openwrt.sh"
 sed -i "s#https://github.com/chengrouter/chengos/releases#https://github.com/${RELEASE_REPO}/releases#g" "${ROOT}/chengos-openwrt.sh"
 if [[ -n "${CHENGOS_RELEASE_PUBKEY_FILE:-}" ]]; then

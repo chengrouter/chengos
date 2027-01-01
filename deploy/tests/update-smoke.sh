@@ -64,7 +64,7 @@ make_fixture_archive() {
     local bundle="${dest}/build/chengos"
 
     mkdir -p "${bundle}/bin" "${bundle}/bin/lib" "${bundle}/ui" "${bundle}/app" "${bundle}/config/i18n" \
-             "${bundle}/workflow-templates" "${bundle}/skills" "${bundle}/hybrid" \
+             "${bundle}/skills" "${bundle}/hybrid" \
              "${bundle}/lib" "${bundle}/infra" "${bundle}/node_skills"
 
     printf '%s\n' "$version" > "${bundle}/VERSION"

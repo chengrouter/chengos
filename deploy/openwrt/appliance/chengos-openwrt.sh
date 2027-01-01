@@ -882,8 +882,6 @@ cmd_run_api() {
     # create the directory as root (ensure_skills_dir); this runs as chengos.
     [ -d "$data/skills" ] || die "$data/skills is missing; run: chengos repair"
     export SKILLS_DIR="$data/skills"
-    export SKILL_TEMPLATES_DIR="$data/current/skill-templates"
-    export TEMPLATE_WORKFLOWS_DIR="$data/current/workflow-templates"
     # Outside the release directory, so an update keeps downloaded templates.
     export TEMPLATE_CACHE_DIR="$data/home/template-cache"
     export CHENG_WORKSPACE_ROOT="$data/home/workspace"

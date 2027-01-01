@@ -2063,24 +2063,14 @@ rebuild_native_from_git_checkout() {
     # Sync shared resources from source to deploy directory
     # (mirrors sync_deploy_resources in build.sh so git-based updates stay
     #  consistent with tarball-based updates)
-    if [[ -d "${git_root}/chengflow/workflow-templates" ]]; then
-        echo "Syncing workflow-templates from source..."
-        rm -rf "${shared_dir:?}/workflow-templates"
-        cp -a "${git_root}/chengflow/workflow-templates" "${shared_dir}/workflow-templates"
-    fi
     if [[ -d "${git_root}/chengflow/config" ]]; then
         echo "Syncing config from source..."
         mkdir -p "${shared_dir}/config"
         cp -a "${git_root}/chengflow/config/." "${shared_dir}/config/"
     fi
-    # Skill templates are package-owned; the skills/ root holds workspace
-    # instances (runtime data) and is never overwritten from source.
-    if [[ -d "${git_root}/chengflow/skill-templates" ]]; then
-        echo "Syncing skill-templates from source..."
-        rm -rf "${shared_dir}/skill-templates"
-        mkdir -p "${shared_dir}/skill-templates" "${shared_dir}/skills"
-        cp -a "${git_root}/chengflow/skill-templates/." "${shared_dir}/skill-templates/"
-    fi
+    # The skills/ root holds workspace instances (runtime data) and is never
+    # overwritten from source.
+    mkdir -p "${shared_dir}/skills"
 
     # Copy built frontend assets to shared directory
     if [[ ",$recorded_modules," == *",ui,"* && -d "${git_root}/chengflow-ui/dist" ]]; then
@@ -2955,22 +2945,12 @@ if [[ $# -gt 0 ]]; then
                 fi
 
                 # Sync shared resources from source to deploy directory
-                if [[ -d "${ROOT_DIR}/chengflow/workflow-templates" ]]; then
-                    echo "Syncing workflow-templates from source..."
-                    rm -rf "${shared_dir:?}/workflow-templates"
-                    cp -a "${ROOT_DIR}/chengflow/workflow-templates" "${shared_dir}/workflow-templates"
-                fi
                 if [[ -d "${ROOT_DIR}/chengflow/config" ]]; then
                     echo "Syncing config from source..."
                     mkdir -p "${shared_dir}/config"
                     cp -a "${ROOT_DIR}/chengflow/config/." "${shared_dir}/config/"
                 fi
-                if [[ -d "${ROOT_DIR}/chengflow/skill-templates" ]]; then
-                    echo "Syncing skill-templates from source..."
-                    rm -rf "${shared_dir}/skill-templates"
-                    mkdir -p "${shared_dir}/skill-templates" "${shared_dir}/skills"
-                    cp -a "${ROOT_DIR}/chengflow/skill-templates/." "${shared_dir}/skill-templates/"
-                fi
+                mkdir -p "${shared_dir}/skills"
 
                 # Copy built frontend assets to shared directory
                 if [[ "$enable_ui" == "true" && -d "${ROOT_DIR}/chengflow-ui/dist" ]]; then
@@ -2990,7 +2970,6 @@ if [[ $# -gt 0 ]]; then
                 [[ "$enable_cli" == "true" && ! -f "${shared_dir}/bin/cheng" ]] && need_extract="true"
                 [[ "$enable_ui" == "true" && ! -d "${shared_dir}/ui" ]] && need_extract="true"
                 [[ "$enable_app" == "true" && ! -d "${shared_dir}/app" ]] && need_extract="true"
-                [[ ! -d "${shared_dir}/workflow-templates" ]] && need_extract="true"
                 [[ ! -d "${shared_dir}/config" ]] && need_extract="true"
                 if [[ "$need_extract" == "true" ]]; then
                     echo "Required binaries or frontend assets are missing in ${shared_dir}."
@@ -3021,14 +3000,10 @@ if [[ $# -gt 0 ]]; then
                     [[ "$enable_ui" == "true" ]] && cp -a "${TEMP_DIR}/ui/." "${shared_dir}/ui/"
                     [[ "$enable_app" == "true" ]] && cp -a "${TEMP_DIR}/app/." "${shared_dir}/app/"
                     
-                    # Copy config and workflow-templates (shared resources, not module-gated)
+                    # Copy config (shared resource, not module-gated)
                     [[ -d "${TEMP_DIR}/config" ]] && {
                         mkdir -p "${shared_dir}/config"
                         cp -a "${TEMP_DIR}/config/." "${shared_dir}/config/"
-                    }
-                    [[ -d "${TEMP_DIR}/workflow-templates" ]] && {
-                        mkdir -p "${shared_dir}/workflow-templates"
-                        cp -a "${TEMP_DIR}/workflow-templates/." "${shared_dir}/workflow-templates/"
                     }
                     
                     # Clean up — only remove temp tar if we downloaded it
