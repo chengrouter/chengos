@@ -29,6 +29,45 @@ Every release section must declare its rollback compatibility so operators and
   It can also find the latest version there when GitHub is unreachable. Set
   `CHENGOS_RELEASE_MIRROR_URL=` (empty) to use GitHub only.
 
+## [0.4.5] - 2027-01-02
+
+### Release notes
+
+ChengOS v0.4.5 switches templates to online Hub distribution, adds Cloudflare R2 release mirroring with GitHub fallback, overhauls agent tool calling and multimodal LLM handling, and retires legacy UI page and RBAC guard nodes.
+
+- Online Template Hub: Templates now default to online Hub distribution (TEMPLATE_SOURCE=hub) with versioned bundles, cache settings, a template sync dialog in ChengFlow UI, and a template discover pane in ChengApp; bundled template directories have been removed from the package.
+- Release Mirror & Installer: chengos.sh downloads and updates from the Cloudflare R2 mirror (dl.chengos.com) with SHA-256 verification and automatic GitHub fallback, and auto-installs Node.js in native mode.
+- Agent & LLM Improvements: Overhauled tool calling, observation accuracy, context compaction, and tool-call budget wrap-up; declared per-model input modalities with normalized audio/video/text attachments; split provider configs into a per-provider directory; added a JSON-RPC CLI front-end.
+- Chat & Desktop UX: Added approval cards in ChengApp, routed subflow approval events, preserved attachments when rewinding or retrying messages, and vendored openssl-sys for Windows builds.
+- Breaking / Cleanup: Retired legacy ui/* page nodes and RBAC guard nodes/UI, dropping the unused ui_routes, ui_pages, ui_page_configs, and sites tables (irreversible migration); social publishing is gated behind server environment configuration.
+
+### Added
+
+- feat(deploy): gate social publishing by env and strip it from public extension packages
+- feat(deploy): add template source and cache settings
+- feat(deploy): update from the R2 mirror, falling back to GitHub
+- feat(deploy): download the release package from R2, falling back to GitHub
+
+### Changed
+
+- chore(deploy): sync nodes-zh-overrides.json from chengflow
+- chore(deploy): remove bundled template directories and references
+- chore(deploy): reflect hub as default TEMPLATE_SOURCE
+- chore(deploy): sync config, workflow-templates, and skill-templates from chengflow
+- chore(deploy): split provider configs into per-file directory and sync ui index
+- chore(deploy): auto-install Node.js in native mode and sync ui index
+
+### Other
+
+- ci: mirror release downloads and chengos.sh to Cloudflare R2
+
+### Notes
+
+- Migration policy: irreversible
+- Automatic rollback to the previous release is NOT supported for this
+  version. Follow the manual recovery procedure in
+  `chengflow/docs/release-operations-guide.md`.
+
 ## [0.4.4] - 2026-12-26
 
 ### Release notes
