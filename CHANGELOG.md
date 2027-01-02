@@ -29,6 +29,18 @@ Every release section must declare its rollback compatibility so operators and
   It can also find the latest version there when GitHub is unreachable. Set
   `CHENGOS_RELEASE_MIRROR_URL=` (empty) to use GitHub only.
 
+## [0.4.6] - 2027-01-02
+
+### Release notes
+
+ChengOS v0.4.6 fixes desktop packaging by removing stale references to the retired bundled workflow-templates directory after templates moved to online Hub distribution.
+
+- Desktop Packaging Fix: Removed workflow-templates staging, bundle resource declarations, environment defaults, Windows MSI directory creation, and build-script checks from chengflow-ui so desktop installers build cleanly from the Hub-distributed layout.
+
+### Notes
+
+- Migration policy: reversible
+
 ## [0.4.5] - 2027-01-02
 
 ### Release notes
